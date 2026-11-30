@@ -1,6 +1,15 @@
 {
- "latest": "1.7",
+ "latest": "1.7.1",
  "versions": [
+  {
+   "v": "1.7.1",
+   "file": "HorizonFlight-1.7.1.html",
+   "size": 744478,
+   "date": "2026-11-30",
+   "notes": [
+    "Updates are now checked automatically from the online update server"
+   ]
+  },
   {
    "v": "1.7",
    "file": "HorizonFlight-1.7.html",
