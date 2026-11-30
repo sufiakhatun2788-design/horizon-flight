@@ -1,6 +1,17 @@
 {
- "latest": "1.7.1",
+ "latest": "1.8",
  "versions": [
+  {
+   "v": "1.8",
+   "file": "HorizonFlight-1.8.html",
+   "size": 757192,
+   "date": "2026-11-30",
+   "notes": [
+    "New Settings menu: graphics quality, stick sensitivity, speed (km/h, knots, mph) and altitude (m, ft) units, volume, FPS counter",
+    "New Engine failure mode: glide down and land with a dead engine, on an airfield or in a field",
+    "Tower radio: takeoff and landing clearance, gear check and mayday calls as text, with optional spoken voice"
+   ]
+  },
   {
    "v": "1.7.1",
    "file": "HorizonFlight-1.7.1.html",
