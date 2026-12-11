@@ -1,10 +1,23 @@
 {
- "latest": "1.8.1",
+ "latest": "1.9",
  "versions": [
+  {
+   "v": "1.9",
+   "file": "HorizonFlight-1.9.html",
+   "size": 797503,
+   "date": "2026-12-11",
+   "notes": [
+    "Huge new world: four times bigger, with four more airfields, 22 towns and three big cities with skyscrapers",
+    "New structures: stadiums, castles, ferris wheels, oil rigs, ships, wind and solar farms, lighthouses, masts, an old pyramid, hot-air balloons and airships",
+    "Leave the plane: stop on the ground and walk around (V or the EXIT button), board any parked plane",
+    "Emergency bail-out in the air with a steerable parachute",
+    "Three new planes: Stunt Wasp biplane, Bush Hauler twin turboprop and Falcon Jet (pick one in the main menu)"
+   ]
+  },
   {
    "v": "1.8.1",
    "file": "HorizonFlight-1.8.1.html",
-   "size": 757242,
+   "size": 797498,
    "date": "2026-11-30",
    "notes": [
     "Fixed: the game no longer freezes or ignores the controls when started through an in-app update"
