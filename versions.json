@@ -1,10 +1,21 @@
 {
- "latest": "1.9",
+ "latest": "1.9.1",
  "versions": [
+  {
+   "v": "1.9.1",
+   "file": "HorizonFlight-1.9.1.html",
+   "size": 798650,
+   "date": "2026-12-11",
+   "notes": [
+    "Fixes: buildings no longer float on slopes, airships face the way they fly, rings spread over the whole big world, two new airfields moved away from mountains",
+    "Better detail: finer terrain and a sharper full map",
+    "More realism: parachute opening shock, swing and ground flare, footsteps and head bob on foot, stall buffet and wing drop, landing gear speed limit, a different engine sound for each plane"
+   ]
+  },
   {
    "v": "1.9",
    "file": "HorizonFlight-1.9.html",
-   "size": 797503,
+   "size": 798644,
    "date": "2026-12-11",
    "notes": [
     "Huge new world: four times bigger, with four more airfields, 22 towns and three big cities with skyscrapers",

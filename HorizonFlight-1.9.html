@@ -549,8 +549,8 @@ const AIRPORTS = [
 ];
 if (BIG) AIRPORTS.push(
   { id: 'SOUT', name: 'Southern Cross', type: 'airport', x: 0, z: 4400, elev: 19, half: 380 },
-  { id: 'FROS', name: 'Frostline Airfield', type: 'airport', x: 2000, z: -4800, elev: 33, half: 400 },
-  { id: 'WEST', name: 'Westmarch Strip', type: 'airport', x: -5000, z: -2600, elev: 42, half: 300 },
+  { id: 'FROS', name: 'Frostline Airfield', type: 'airport', x: 3600, z: -5500, elev: 52, half: 400 },
+  { id: 'WEST', name: 'Westmarch Strip', type: 'airport', x: -6000, z: -5650, elev: 57, half: 300 },
   { id: 'EAST', name: 'Eastern Heights', type: 'airport', x: 5200, z: 5200, elev: 54, half: 420 }
 );
 for (const a of AIRPORTS) a.top = a.elev + 0.1;
@@ -664,7 +664,7 @@ function terrainColor(x, z, h) {
   return [c[0] * k, c[1] * k, c[2] * k];
 }
 {
-  const seg = LOWGFX ? 220 : BIG ? 460 : 280;
+  const seg = LOWGFX ? 220 : BIG ? 520 : 280;
   const geo = new T.PlaneGeometry(WORLD, WORLD, seg, seg);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
@@ -781,7 +781,7 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
       if (h < 6 || slopeAt(x, z) > 0.2) continue;
       const w = 11 + r1 * 8, d = 11 + r2 * 8;
       const ht = 6 + r3 * 9 + (1 - dc / 165) * 22 * r2;
-      dm.position.set(x, h - 0.3, z); dm.scale.set(w, ht, d); dm.updateMatrix();
+      dm.position.set(x, h - 4.3, z); dm.scale.set(w, ht + 4, d); dm.updateMatrix();
       houses.setMatrixAt(n, dm.matrix);
       col.setHex(PAL[Math.floor(r1 * PAL.length) % PAL.length]); houses.setColorAt(n, col);
       dm.position.set(x, h - 0.3 + ht, z); dm.scale.set(w + 1.2, ht > 16 ? 0.8 : 3.2, d + 1.2); dm.updateMatrix();
@@ -934,7 +934,7 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
         const px = x + Math.cos(k * 1.7 + r1) * (35 + r2 * 55), pz = z + Math.sin(k * 1.7 + r1) * (35 + r2 * 55), ph = terrainHeight(px, pz);
         if (ph < 5 || slopeAt(px, pz) > 0.18) continue;
         const w = 9 + r1 * 5, d = 9 + r2 * 5, ht = 5 + r3 * 3;
-        o3.rotation.set(0, 0, 0); o3.position.set(px, ph - 0.3, pz); o3.scale.set(w, ht, d); o3.updateMatrix(); hh.setMatrixAt(hn, o3.matrix);
+        o3.rotation.set(0, 0, 0); o3.position.set(px, ph - 4.3, pz); o3.scale.set(w, ht + 4, d); o3.updateMatrix(); hh.setMatrixAt(hn, o3.matrix);
         cc.setHex([0xe9e4d6, 0xd8cfbd, 0xe2c9b3, 0xc9d4dc][k % 4]); hh.setColorAt(hn, cc);
         o3.position.set(px, ph - 0.3 + ht, pz); o3.scale.set(w + 1.2, 3, d + 1.2); o3.updateMatrix(); hr.setMatrixAt(hn, o3.matrix);
         cc.setHex([0x8e3b2b, 0x6e4a3a, 0x555a60][k % 3]); hr.setColorAt(hn, cc);
@@ -1075,7 +1075,7 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
           if (d > 240 || gx % 3 === 0 || gz % 3 === 0 && r3 < 0.5) continue;
           const h = terrainHeight(x, z); if (h < 4) continue;
           const core = 1 - d / 240, ht = 18 + Math.pow(r3, 1.6) * 150 * (0.35 + core) + core * 30, w = 16 + r1 * 10, dd = 16 + r2 * 10;
-          o3.position.set(x, h - 0.5, z); o3.rotation.set(0, 0, 0); o3.scale.set(w, ht, dd); o3.updateMatrix(); towers.setMatrixAt(tn, o3.matrix);
+          o3.position.set(x, h - 9, z); o3.rotation.set(0, 0, 0); o3.scale.set(w, ht + 9, dd); o3.updateMatrix(); towers.setMatrixAt(tn, o3.matrix);
           tcol.setHex([0x6f9fbd, 0x8fb4c9, 0x9aa7b0, 0xb7c3cc, 0x55708a, 0xc9c2b4][Math.floor(r1 * 6) % 6]); towers.setColorAt(tn, tcol);
           COLLIDERS.push({ x, z, r: Math.hypot(w, dd) / 2, top: h + ht + 2 });
           if (ht > 110) { cn(0.3, 0.3, 14, steel, x, h + ht + 7, z, 5); const b = new T.Mesh(new T.SphereGeometry(1, 6, 5), lampM); b.position.set(x, h + ht + 14.5, z); scene.add(b); COLLIDERS[COLLIDERS.length - 1].top = h + ht + 15; }
@@ -1240,8 +1240,7 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
         for (const b of BAL) { const yy = b.y0 + Math.sin(t * 0.4 + b.ph) * 6; b.g.position.y = yy; b.g.rotation.y = t * 0.05 + b.ph; b.col.top = yy + 44; b.col.bot = yy - 4; }
         for (const a of AIR) {
           a.a += dt * 0.012 * a.dir; const x = a.cx + Math.cos(a.a) * a.R, z = a.cz + Math.sin(a.a) * a.R;
-          a.g.position.set(x, a.y, z); a.g.rotation.y = Math.atan2(-Math.sin(a.a) * a.dir * -1, Math.cos(a.a) * a.dir) + Math.PI / 2 * 0;
-          a.g.rotation.y = Math.atan2(-(-Math.sin(a.a) * a.dir), -(Math.cos(a.a) * a.dir));
+          a.g.position.set(x, a.y, z); a.g.rotation.y = Math.atan2(Math.sin(a.a) * a.dir, -Math.cos(a.a) * a.dir);
           a.col.x = x; a.col.z = z; a.col.top = a.y + 20; a.col.bot = a.y - 24;
         }
       };
@@ -1307,9 +1306,9 @@ const PLACES = [].concat(AIRPORTS, TOWNS, LANDMARKS);
 /* ---------- aircraft ---------- */
 const PLANES = {
   sky: { name: 'Skylark', desc: 'Friendly all-rounder. Easy to fly and land.', vs0: 36, effV: 45, pitch: 0.85, roll: 1.9, yaw: 0.5, thr: 14, thrK: 0.08, kd: 0.0006, vt: 70, burn: 1, call: 'Skylark 21' },
-  acro: { name: 'Stunt Wasp', desc: 'Light biplane. Snappy, slow and great for tricks.', vs0: 30, effV: 38, pitch: 1.5, roll: 3.6, yaw: 0.8, thr: 17, thrK: 0.09, kd: 0.0007, vt: 60, burn: 1.1, call: 'Wasp 7' },
-  haul: { name: 'Bush Hauler', desc: 'Twin turboprop workhorse. Short take-offs, heavy handling.', vs0: 32, effV: 45, pitch: 0.6, roll: 1.2, yaw: 0.4, thr: 22, thrK: 0.07, kd: 0.0009, vt: 68, burn: 1.5, call: 'Hauler 4' },
-  jet: { name: 'Falcon Jet', desc: 'Very fast and powerful. Unforgiving at low speed.', vs0: 46, effV: 70, pitch: 0.8, roll: 2.4, yaw: 0.35, thr: 24, thrK: 0.035, kd: 0.0005, vt: 115, burn: 2.2, call: 'Falcon 1' }
+  acro: { name: 'Stunt Wasp', desc: 'Light biplane. Snappy, slow and great for tricks.', sf: 1.15, vs0: 30, effV: 38, pitch: 1.5, roll: 3.6, yaw: 0.8, thr: 17, thrK: 0.09, kd: 0.0007, vt: 60, burn: 1.1, call: 'Wasp 7' },
+  haul: { name: 'Bush Hauler', desc: 'Twin turboprop workhorse. Short take-offs, heavy handling.', sf: 0.8, vs0: 32, effV: 45, pitch: 0.6, roll: 1.2, yaw: 0.4, thr: 22, thrK: 0.07, kd: 0.0009, vt: 68, burn: 1.5, call: 'Hauler 4' },
+  jet: { name: 'Falcon Jet', desc: 'Very fast and powerful. Unforgiving at low speed.', sf: 2.2, sq: 2.6, vs0: 46, effV: 70, pitch: 0.8, roll: 2.4, yaw: 0.35, thr: 24, thrK: 0.035, kd: 0.0005, vt: 115, burn: 2.2, call: 'Falcon 1' }
 };
 const PLANE_KEYS = BIG ? ['sky', 'acro', 'haul', 'jet'] : ['sky'];
 let PL = PLANES.sky;
@@ -1461,7 +1460,7 @@ function ringStyle() {
 function spawnRing() {
   const L = S.lastRing;
   let turn = (Math.random() - 0.5) * 1.0;
-  if (Math.hypot(L.pos.x, L.pos.z) > 1700) {
+  if (Math.max(Math.abs(L.pos.x), Math.abs(L.pos.z)) > HALF - 1700) {
     const hc = Math.atan2(-L.pos.x, L.pos.z);
     turn = clamp(angDiff(hc, L.h), -0.7, 0.7) + (Math.random() - 0.5) * 0.3;
   }
@@ -1566,10 +1565,10 @@ function updateAudio() {
   const active = S.state === 'playing';
   const pp = S.pm === 'plane';
   const t = actx.currentTime, th = pp ? S.throttle : 0, sp = pp ? S.speed : (S.pm === 'chute' ? Math.hypot(S.speed, S.vy) * 1.6 : 0);
-  const base = 48 + th * 52 + sp * 0.18;
+  const base = (48 + th * 52 + sp * 0.18) * (PL.sf || 1);
   eng.o1.frequency.setTargetAtTime(base, t, 0.08);
   eng.o2.frequency.setTargetAtTime(base * 0.5, t, 0.08);
-  eng.f.frequency.setTargetAtTime(260 + th * 900, t, 0.1);
+  eng.f.frequency.setTargetAtTime((260 + th * 900) * (PL.sq || 1), t, 0.1);
   eng.g.gain.setTargetAtTime(!pp && active ? 0 : active ? 0.07 + th * 0.09 : S.state === 'menu' ? 0.025 : 0, t, 0.1);
   wnd.wg.gain.setTargetAtTime(active ? clamp(sp / 110, 0, 1) * 0.22 : 0, t, 0.15);
   wnd.bp.frequency.setTargetAtTime(400 + sp * 7, t, 0.2);
@@ -1678,7 +1677,10 @@ function toggleGear() {
   if (S.gearTarget === 1) {
     if (S.onGround) { toast('Cannot raise the gear on the ground'); return; }
     S.gearTarget = 0; toast('Gear up');
-  } else { S.gearTarget = 1; toast('Gear down'); }
+  } else {
+    if (S.speed > PL.vs0 * 2.4) { toast('Too fast to lower the landing gear'); return; }
+    S.gearTarget = 1; toast('Gear down');
+  }
   beep(300, 0.12, 'square', 0.06);
 }
 function setFlaps(d) {
@@ -1921,7 +1923,7 @@ function placeApproach() {
 }
 
 /* ---------- map ---------- */
-const MAPRES = 512;
+const MAPRES = BIG ? 768 : 512;
 let worldMap = null;
 const mapBoxes = [];
 let mapRot = 0;
@@ -2458,7 +2460,7 @@ function bail() {
   beep(520, 0.15, 'square', 0.08);
 }
 function deployChute() {
-  S.cOpen = true; S.cProg = 0; chuteG.visible = true;
+  S.cOpen = true; S.cProg = 0; chuteG.visible = true; S.sway = 1;
   beep(300, 0.25, 'sawtooth', 0.1); toast('Parachute open. Steer left and right, pull back to flare');
 }
 function board() {
@@ -2505,12 +2507,15 @@ function stepPerson(dt) {
     if (s.cOpen) {
       s.cProg = Math.min(1, s.cProg + dt / 1.3);
       chuteG.scale.setScalar(Math.max(0.05, s.cProg));
-      const flare = clamp(s.pitchIn, -1, 1), kk = Math.min(1, dt * 1.4) * (0.2 + 0.8 * s.cProg);
-      const hv = clamp(9 - flare * 6, 2.5, 13), sink = clamp(6.8 - flare * 2.2, 4, 9);
+      const flare = clamp(s.pitchIn, -1, 1), kk = Math.min(1, dt * 1.4) * (0.2 + 0.8 * s.cProg), aglC = s.pos.y - personGround(s.pos.x, s.pos.z, s.pos.y);
+      const hv = clamp(9 - flare * 6, 2.5, 13);
+      let sink = clamp(6.8 - flare * 2.2, 4, 9);
+      if (aglC < 16 && flare > 0.35) sink *= 0.4 + 0.6 * clamp(aglC / 16, 0, 1) * (1 - flare * 0.5);
       s.fy -= s.rollIn * 0.85 * dt;
       const tx = -Math.sin(s.fy) * hv + s.wind.x, tz = -Math.cos(s.fy) * hv + s.wind.z;
       s.fvx += (tx - s.fvx) * kk; s.fvz += (tz - s.fvz) * kk;
-      s.vy += (-sink - s.vy) * Math.min(1, dt * 1.1) * (0.3 + 0.7 * s.cProg);
+      s.vy += (-sink - s.vy) * Math.min(1, dt * (s.cProg < 0.4 ? 0.8 : 2.4)) * (0.3 + 0.7 * s.cProg);
+      s.sway = (s.sway || 0) * Math.exp(-dt * 0.35);
     } else {
       s.fy -= s.rollIn * 0.9 * dt;
       s.vy += (-9.8 + 0.0033 * s.vy * s.vy) * dt;
@@ -2570,7 +2575,8 @@ function stepPerson(dt) {
     s.pos.y = g; s.vy = 0; s.grounded = true;
   } else if (s.pos.y > g + 0.15) s.grounded = false;
   s.speed = Math.hypot(s.fvx, s.fvz);
-  s.walkT += s.speed * dt * 1.3;
+  const wt0 = Math.floor(s.walkT * 2.2 / Math.PI); s.walkT += s.speed * dt * 1.3;
+  if (s.grounded && s.speed > 1.2 && Math.floor(s.walkT * 2.2 / Math.PI) !== wt0) beep(70 + Math.random() * 25, 0.07, 'triangle', onRunway(s.pos.x, s.pos.z) ? 0.1 : 0.06);
   s.q.setFromAxisAngle(vY, s.fy);
   let near = false;
   if (s.park && Math.hypot(s.park.pos.x - s.pos.x, s.park.pos.z - s.pos.z) < 9) near = true;
@@ -2722,7 +2728,7 @@ function step(dt) {
   let stalled = false;
   if (!ground) {
     if (Math.abs(s.rollIn) < 0.05) dRoll += -right.y * 0.5 * eff * dt;
-    if (s.speed < vs) { dPitch -= ((vs - s.speed) / vs) * 0.9 * dt; stalled = true; }
+    if (s.speed < vs) { dPitch -= ((vs - s.speed) / vs) * 0.9 * dt; stalled = true; if (!s.stallSide) s.stallSide = Math.random() < 0.5 ? -1 : 1; dRoll += s.stallSide * clamp((vs - s.speed) / vs, 0, 1) * 1.1 * dt; } else s.stallSide = 0;
     if (s.ap) {
       if (Math.abs(s.pitchIn) > 0.15) s.apAlt = s.pos.y;
       else {
@@ -2851,7 +2857,7 @@ function updateCamera(dt) {
   } else if (s.pm !== 'plane') {
     const fx = -Math.sin(s.fy), fz = -Math.cos(s.fy);
     if (s.view === 1 && s.pm === 'foot') {
-      camera.position.set(s.pos.x, s.pos.y + 1.65, s.pos.z);
+      camera.position.set(s.pos.x, s.pos.y + 1.65 + (s.grounded ? Math.abs(Math.sin(s.walkT * 2.2)) * 0.05 * Math.min(1, s.speed / 4) : 0), s.pos.z);
       tB.set(s.pos.x + fx * 20, s.pos.y + 1.65, s.pos.z + fz * 20);
       camera.up.set(0, 1, 0); camera.lookAt(tB);
     } else {
@@ -2886,6 +2892,7 @@ function updateCamera(dt) {
     }
     camera.updateProjectionMatrix();
     s.camSnap = false;
+    if (s.state === 'playing' && s.pm === 'plane' && s.warn && s.warn[0] === 'S') camera.position.add(tC.set((Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.35, (Math.random() - 0.5) * 0.35));
   }
   const off = (s.touchOn && (s.state === 'playing' || s.state === 'paused')) ? Math.round(innerHeight * (innerHeight < 480 ? 0.2 : 0.14)) : 0;
   if (off !== camOff) {
@@ -2918,6 +2925,7 @@ function frame(now) {
     walker.visible = !(S.pm === 'foot' && S.view === 1);
     walker.rotation.order = 'YXZ'; walker.rotation.set(fall ? -1.35 : 0, S.fy, 0);
     walker.position.set(S.pos.x, S.pos.y + (fall ? 0.9 : 0), S.pos.z);
+    if (S.pm === 'chute' && S.cOpen) walker.rotation.z = Math.sin(S.time * 1.9) * 0.16 * (S.sway || 0) - S.rollIn * 0.22;
     const amp = S.pm === 'foot' && S.grounded ? Math.min(1, S.speed / 4) : 0, ph = Math.sin(S.walkT * 2.2) * 0.85 * amp;
     legL.rotation.x = ph; legR.rotation.x = -ph; armL.rotation.x = -ph; armR.rotation.x = ph;
     if (fall) { armL.rotation.z = 1.1; armR.rotation.z = -1.1; legL.rotation.z = 0.35; legR.rotation.z = -0.35; }
