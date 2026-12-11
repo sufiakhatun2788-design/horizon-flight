@@ -246,6 +246,12 @@ body.touch #toast{font-size:15px;top:calc(66px + var(--st))}
   #adi{width:110px;height:110px}#speedBox .big{font-size:28px}
 }
 @media (prefers-reduced-motion:reduce){#warn{animation:none}}
+.ach{display:inline-block;font-size:12px;padding:4px 9px;margin:0 6px 6px 0;border-radius:99px;border:1px solid var(--line);color:var(--dim);opacity:.55}
+.ach.on{color:#14202c;background:var(--amber);border-color:var(--amber);opacity:1;font-weight:600}
+.carbar{height:6px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}.carbar i{display:block;height:100%;background:var(--cyan)}
+.carnote{font-size:12.5px;color:var(--dim);margin-top:5px;line-height:1.5}
+#job{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:rgba(8,16,26,.78);border:1px solid var(--line);border-radius:99px;padding:6px 16px;font-size:13px;pointer-events:none;white-space:nowrap;z-index:5}
+body.photo #hud,body.photo #job,body.photo #radio{display:none!important}
 </style>
 </head>
 <body>
@@ -381,12 +387,15 @@ body.touch #toast{font-size:15px;top:calc(66px + var(--st))}
         <button class="btn primary" id="btnRings">Ring challenge<small>Timed course. Every ring adds seconds.</small></button>
         <button class="btn" id="btnLand">Landing practice<small>Start on final approach in a crosswind. Gear and flaps are up. Land and stop.</small></button>
         <button class="btn" id="btnEng">Engine failure<small>The engine quits far from the runway. Glide down and land safely, on an airfield or in a field.</small></button>
+        <button class="btn" id="btnCareer">Career<small>Contracts, ranks and achievements.</small></button>
         <button class="btn" id="btnFree">Free flight<small>No timer, no rings. Explore the island and practise landings.</small></button>
       </div>
       <div class="mini">
         <button id="fsBtn">Toggle fullscreen</button>
         <button id="setBtn">Settings</button>
         <button id="touchBtn">Touch controls: off</button>
+        <button id="todBtn">Time: Auto cycle</button>
+        <button id="wxBtn">Weather: Auto</button>
         <button id="planeBtn">Plane: Skylark</button>
         <button id="apBtn">Start: Horizon Island</button>
         <button id="verBtn" hidden>Versions &amp; updates<i id="verDot" hidden></i></button>
@@ -476,6 +485,8 @@ body.touch #toast{font-size:15px;top:calc(66px + var(--st))}
     <div id="mapCtl"><button class="mc" id="mapIn" aria-label="Zoom in">+</button><button class="mc" id="mapOut" aria-label="Zoom out">&minus;</button><button class="mc on" id="mapFol" aria-label="Follow plane" title="Follow plane">&#9678;</button><button class="mc" id="mapRot" aria-label="Map orientation">N</button><button class="mc" id="mapExp" aria-label="Bigger or smaller map" title="Bigger / smaller map">&#10530;</button></div>
   </div>
 </div>
+
+<div id="career" class="screen" hidden></div>
 
 <div id="over" class="screen" hidden>
   <div class="card small glass">
@@ -1434,7 +1445,7 @@ const S = {
   startAp: 0, mapOpen: false, wpt: null,
   wind: { x: 0, z: 0 }, bounce: 0, bounces: 0, airTime: 0, landing: null, landBoxUntil: 0
 };
-const CFG_DEF = { plane: 'sky', q: 'high', sens: 1, spd: 'kmh', alt: 'm', vol: 1, voice: true, fps: false };
+const CFG_DEF = { tod: 'auto', wx: 'auto', plane: 'sky', q: 'high', sens: 1, spd: 'kmh', alt: 'm', vol: 1, voice: true, fps: false };
 const CFG = Object.assign({}, CFG_DEF);
 try { Object.assign(CFG, JSON.parse(localStorage.getItem('hf_settings') || '{}')); } catch (e) {}
 const SPD_U = { kmh: [3.6, 'km/h'], kn: [1.94384, 'kt'], mph: [2.23694, 'mph'] };
@@ -2042,7 +2053,7 @@ function updateNav() {
   if (!p) { let bd = 1e9; for (const a of AIRPORTS) { const dd = Math.hypot(a.x - S.pos.x, a.z - S.pos.z); if (dd < bd) { bd = dd; p = a; } } }
   const dx = p.x - S.pos.x, dz = p.z - S.pos.z; d = Math.hypot(dx, dz);
   const brg = (Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360;
-  el.nav.textContent = (S.wpt ? 'To ' : 'Nearest ') + p.name + ' · ' + fmtDist(d) + ' · ' + String(Math.round(brg) % 360).padStart(3, '0') + '°';
+  el.nav.textContent = (S.wpt ? 'To ' : 'Nearest ') + p.name + ' · ' + fmtDist(d) + ' · ' + String(Math.round(brg) % 360).padStart(3, '0') + '°' + (V2 ? ' · ' + V2.label() : '');
 }
 const mapCv = $('mapCv'), mapCtx = mapCv.getContext('2d'), mapPanel = $('mapPanel');
 let mapDpr = 1, mapTick = 0;
@@ -2587,7 +2598,7 @@ function stepPerson(dt) {
 }
 
 /* ---------- flow ---------- */
-const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), settings: $('setModal') };
+const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), settings: $('setModal'), career: $('career') };
 function showScreen(name) { for (const k in screens) screens[k].hidden = k !== name; }
 function setRingUI(on) { document.querySelectorAll('[data-rings]').forEach((e) => { e.hidden = !on; }); }
 
@@ -2613,6 +2624,7 @@ function resetFlight() {
   plane.visible = true;
 }
 function startGame(mode) {
+  if (V2 && V2.preStart(mode)) return;
   if (UPD) { updEl.ban.hidden = true; updEl.modal.hidden = true; }
   initAudio();
   S.mode = mode;
@@ -2621,8 +2633,9 @@ function startGame(mode) {
   if (mode !== 'land' && S.wpt && S.wpt.rwy) S.wpt = null;
   if (mode === 'land') placeApproach();
   if (mode === 'engine') placeEngineFail();
+  if (V2) V2.begin(mode);
   setRingUI(mode === 'rings');
-  el.mode.textContent = mode === 'rings' ? 'Ring challenge' : mode === 'land' ? 'Landing practice' : mode === 'engine' ? 'Engine failure' : 'Free flight';
+  el.mode.textContent = mode === 'rings' ? 'Ring challenge' : mode === 'land' ? 'Landing practice' : mode === 'engine' ? 'Engine failure' : mode === 'career' ? 'Career · ' + (V2 && V2.CAR.job ? V2.CAR.job.jt.name : '') : 'Free flight';
   el.best.textContent = 'Best ' + S.best;
   el.hud.hidden = false;
   showScreen(null);
@@ -2631,6 +2644,7 @@ function startGame(mode) {
 }
 function goMenu() {
   resetFlight();
+  if (V2) { V2.begin('menu'); V2.menuText(); }
   S.mode = 'rings';
   el.hud.hidden = true;
   S.state = 'menu';
@@ -2643,6 +2657,7 @@ function togglePause() {
 }
 function endGame(title, reason, crashed) {
   if (S.state !== 'playing') return;
+  if (V2) { const o = V2.endHook(title, reason, crashed); title = o.title; reason = o.reason; }
   S.state = 'over'; S.crashed = crashed;
   S.warn = '';
   if (S.mode === 'rings' && S.score > S.best) {
@@ -2749,6 +2764,7 @@ function step(dt) {
   s.q.multiply(tQ.setFromEuler(tE.set(dPitch, dYaw, dRoll, 'XYZ')));
   if (!ground) s.q.premultiply(tQ.setFromAxisAngle(vY, right.y * 0.6 * eff * dt));
   s.q.normalize();
+  if (V2 && !ground) V2.turb(dt, s);
 
   fwd.set(0, 0, -1).applyQuaternion(s.q);
   up.set(0, 1, 0).applyQuaternion(s.q);
@@ -2823,6 +2839,7 @@ function step(dt) {
   prop.rotation.z += (thr > 0.01 ? 18 + thr * 70 : s.engineOut ? 2 : 6) * dt;
   for (const q of propList) q.rotation.z = prop.rotation.z;
   updateRadio();
+  if (V2 && V2.tick(dt, s)) return;
 
   if (s.landing) {
     s.landing.t += dt;
@@ -2946,6 +2963,7 @@ function frame(now) {
   if (S.state === 'menu') { prop.rotation.z += 4 * dt; for (const q of propList) q.rotation.z = prop.rotation.z; }
   if (S.state === 'over' && S.mode === 'rings') updateRings(0);
   updateCamera(dt);
+  if (V2) V2.post(dt);
   updateAudio();
   updateHUD();
   renderer.render(scene, camera);
@@ -2959,6 +2977,421 @@ function frame(now) {
 }
 let fpsRaw = 60, fpsTxtT = 0;
 let fpsAcc = 0, fpsN = 0, lastRender = performance.now();
+
+/* ================= Horizon Flight 2.0 =================
+   Day/night cycle, weather, night lights, airliner traffic, career mode.
+   Native / big-world builds only. */
+let V2 = null;
+if (BIG) V2 = (function () {
+  const hemi = scene.children.find((o) => o.isHemisphereLight);
+  const skyMesh = sky.children[0], disc = sky.children[1];
+  const skyCol = skyMesh.geometry.attributes.color, skyPos = skyMesh.geometry.attributes.position;
+  const sunV = new T.Vector3(), tmpC = new T.Color();
+  const WXP = {
+    clear: { cloud: 0.12, rain: 0, storm: 0, fog: 0 }, cloudy: { cloud: 0.85, rain: 0, storm: 0, fog: 0 },
+    rain: { cloud: 0.9, rain: 1, storm: 0, fog: 0 }, storm: { cloud: 1, rain: 1, storm: 1, fog: 0 }, fog: { cloud: 0.4, rain: 0, storm: 0, fog: 1 }
+  };
+  const TODH = { day: 13, dusk: 18.3, night: 23.4, dawn: 6.2 };
+  const E = { tod: 9 + Math.random() * 7, cur: Object.assign({}, WXP.clear), tgt: Object.assign({}, WXP.clear), next: 150, force: null, flash: 0, bolt: 6, skyT: 0, dayF: 1, night: 0, shake: 0, bump: 4, bumpT: 0, bumpV: 0, wd: Math.random() * TAU, tw: 0 };
+  const arr = (o) => [o.cloud, o.rain, o.storm, o.fog];
+
+  /* ---- stars, moon, storm wall ---- */
+  const starGeo = new T.BufferGeometry(); const sp = new Float32Array(900 * 3);
+  for (let i = 0; i < 900; i++) { const u = Math.random() * 0.97 + 0.03, a = Math.random() * TAU, r = Math.sqrt(1 - u * u); sp[i * 3] = Math.cos(a) * r * 9000; sp[i * 3 + 1] = u * 9000; sp[i * 3 + 2] = Math.sin(a) * r * 9000; }
+  starGeo.setAttribute('position', new T.BufferAttribute(sp, 3));
+  const stars = new T.Points(starGeo, new T.PointsMaterial({ color: 0xffffff, size: 2.1, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  sky.add(stars);
+  const moon = new T.Mesh(new T.SphereGeometry(190, 16, 12), new T.MeshBasicMaterial({ color: 0xdfe6f5, fog: false }));
+  sky.add(moon);
+  const cloudMat = (() => { let m = null; scene.traverse((o) => { if (!m && o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() === 0x58606e) m = o.material; }); return m; })();
+  const stormMat = new T.MeshLambertMaterial({ color: 0x2a2f38, emissive: 0x10131a, transparent: true, opacity: 0, fog: true });
+  const stormG = new T.Group(); const puffGeo = new T.IcosahedronGeometry(1, 1);
+  for (let i = 0; i < 18; i++) {
+    const g = new T.Group(), a = i / 18 * TAU + Math.random() * 0.3, d = 2600 + Math.random() * 1400, n = 6;
+    for (let p = 0; p < n; p++) { const m = new T.Mesh(puffGeo, stormMat); const s = 260 + Math.random() * 260; m.scale.set(s * 1.5, s * 0.7, s); m.position.set((Math.random() - 0.5) * 700, (Math.random() - 0.3) * 260, (Math.random() - 0.5) * 500); g.add(m); }
+    g.position.set(Math.cos(a) * d, 700 + Math.random() * 500, Math.sin(a) * d); stormG.add(g);
+  }
+  stormG.visible = false; scene.add(stormG);
+
+  /* ---- rain ---- */
+  const RN = 1500, RR = 60, rOff = new Float32Array(RN * 3), rPos = new Float32Array(RN * 6);
+  for (let i = 0; i < RN; i++) { rOff[i * 3] = (Math.random() - 0.5) * 2 * RR; rOff[i * 3 + 1] = (Math.random() - 0.5) * 2 * RR; rOff[i * 3 + 2] = (Math.random() - 0.5) * 2 * RR; }
+  const rainGeo = new T.BufferGeometry(); rainGeo.setAttribute('position', new T.BufferAttribute(rPos, 3));
+  const rain = new T.LineSegments(rainGeo, new T.LineBasicMaterial({ color: 0xb4c4d8, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+  const camPrev = new T.Vector3(); let camInit = false;
+
+  /* ---- lightning ---- */
+  const boltGeo = new T.BufferGeometry(); boltGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(18 * 3), 3));
+  const bolt = new T.Line(boltGeo, new T.LineBasicMaterial({ color: 0xeaf1ff, fog: false })); bolt.frustumCulled = false; bolt.visible = false; scene.add(bolt);
+  function strike() {
+    const a = Math.random() * TAU, d = 700 + Math.random() * 2800, x = camera.position.x + Math.cos(a) * d, z = camera.position.z + Math.sin(a) * d;
+    const gy = Math.max(terrainHeight(x, z), 0), top = 1500, p = boltGeo.attributes.position.array;
+    let bx = x, bz = z;
+    for (let i = 0; i < 18; i++) { const k = i / 17; if (i) { bx += (Math.random() - 0.5) * 90; bz += (Math.random() - 0.5) * 90; } p[i * 3] = bx; p[i * 3 + 1] = top + (gy - top) * k; p[i * 3 + 2] = bz; }
+    boltGeo.attributes.position.needsUpdate = true; bolt.visible = true; E.flash = 1; E.boltT = 0.28;
+    setTimeout(() => thunder(d), Math.min(4200, d / 0.34 * 0.35));
+  }
+
+  /* ---- audio ---- */
+  let rainG = null, noiseBuf = null;
+  function noise() { if (!noiseBuf && actx) { noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return noiseBuf; }
+  function ensureAudio() {
+    if (!actx || !master || rainG) return;
+    const s = actx.createBufferSource(); s.buffer = noise(); s.loop = true;
+    const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 0.5;
+    rainG = actx.createGain(); rainG.gain.value = 0; s.connect(f); f.connect(rainG); rainG.connect(master); s.start();
+  }
+  function thunder(d) {
+    if (!actx || muted || !master) return;
+    const s = actx.createBufferSource(); s.buffer = noise(); const f = actx.createBiquadFilter(); f.type = 'lowpass';
+    const g = actx.createGain(), t = actx.currentTime, far = clamp(d / 3500, 0, 1);
+    f.frequency.setValueAtTime(260 - far * 120, t); f.frequency.exponentialRampToValueAtTime(50, t + 3.2);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1.3 - far * 0.6, t + 0.08 + far * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + 3.5);
+  }
+
+  /* ---- night lights over towns and cities ---- */
+  let nightPts = null;
+  function buildLights() {
+    const pts = [], cols = [];
+    const add = (x, z, y, wh) => { pts.push(x, y, z); const k = Math.random(); if (k < 0.2) cols.push(0.8, 0.9, 1); else if (k < 0.55) cols.push(1, 0.82, 0.48); else cols.push(1, 0.62, 0.3); };
+    for (const t of TOWNS) {
+      for (let i = 0; i < 70; i++) { const a = Math.random() * TAU, r = 165 * Math.pow(Math.random(), 0.7), x = t.x + Math.cos(a) * r, z = t.z + Math.sin(a) * r; if (terrainHeight(x, z) < 1) continue; add(x, z, terrainHeight(x, z) + 2.4 + Math.random() * 3); }
+    }
+    for (const L of LANDMARKS) {
+      if (L.name !== 'Crown City' && L.name !== 'Bayport' && L.name !== 'Highcastle') continue;
+      const gy = terrainHeight(L.x, L.z);
+      for (let i = 0; i < 380; i++) { const a = Math.random() * TAU, r = 250 * Math.sqrt(Math.random()), x = L.x + Math.cos(a) * r, z = L.z + Math.sin(a) * r, hh = (1 - r / 270) * 80 * Math.random() + 3; add(x, z, gy + 2 + hh, 0); }
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+    nightPts = new T.Points(g, new T.PointsMaterial({ size: 7, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: true }));
+    nightPts.frustumCulled = false; scene.add(nightPts);
+  }
+  buildLights();
+  const landL = new T.SpotLight(0xfff2d8, 0, 650, 0.38, 0.55, 1); const landT = new T.Object3D(); scene.add(landL, landT); landL.target = landT;
+
+  /* ---- airliner traffic ---- */
+  const LINERS = [];
+  {
+    const white = new T.MeshLambertMaterial({ color: 0xf2f4f7 }), grey = new T.MeshLambertMaterial({ color: 0x8a94a3 });
+    const redM = new T.MeshBasicMaterial({ color: 0xff2a2a, fog: false }), grnM = new T.MeshBasicMaterial({ color: 0x20ff60, fog: false }), whM = new T.MeshBasicMaterial({ color: 0xffffff, fog: false });
+    const tails = [0xd33a2c, 0x2c6bd3, 0x2fa05a, 0xe0a020, 0x7a3fc0, 0x20a0b0];
+    for (let i = 0; i < 6; i++) {
+      const g = new T.Group();
+      const fus = new T.Mesh(new T.CylinderGeometry(2.7, 2.7, 44, 12), white); fus.rotation.x = Math.PI / 2; g.add(fus);
+      const nose = new T.Mesh(new T.SphereGeometry(2.7, 12, 8), white); nose.position.z = -22; nose.scale.z = 1.5; g.add(nose);
+      const tailc = new T.Mesh(new T.CylinderGeometry(2.7, 0.9, 12, 12), white); tailc.rotation.x = Math.PI / 2; tailc.position.z = 27; g.add(tailc);
+      const wing = new T.Mesh(new T.BoxGeometry(46, 0.5, 8), white); wing.position.set(0, -0.8, 2); g.add(wing);
+      for (const sx of [-1, 1]) { const e = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 5, 10), grey); e.rotation.x = Math.PI / 2; e.position.set(sx * 11, -2.3, -2); g.add(e); const wl = new T.Mesh(new T.SphereGeometry(0.7, 6, 4), sx < 0 ? redM : grnM); wl.position.set(sx * 23, -0.6, 3); g.add(wl); }
+      const fin = new T.Mesh(new T.BoxGeometry(0.5, 9, 7), new T.MeshLambertMaterial({ color: tails[i] })); fin.position.set(0, 7, 28); g.add(fin);
+      const tp = new T.Mesh(new T.BoxGeometry(16, 0.4, 4), white); tp.position.set(0, 1, 29); g.add(tp);
+      const strobe = new T.Mesh(new T.SphereGeometry(0.9, 6, 4), whM); strobe.position.set(0, 3, 6); g.add(strobe);
+      scene.add(g);
+      const N = 80, tp3 = new Float32Array(N * 3); for (let k = 0; k < N; k++) tp3[k * 3 + 1] = -99999;
+      const tg = new T.BufferGeometry(); tg.setAttribute('position', new T.BufferAttribute(tp3, 3));
+      const trail = new T.Points(tg, new T.PointsMaterial({ color: 0xffffff, size: 26, transparent: true, opacity: 0.38, depthWrite: false, fog: true })); trail.frustumCulled = false; scene.add(trail);
+      const hd = Math.random() * TAU, lim = HALF - 600;
+      LINERS.push({ g, strobe, trail, N, ti: 0, tt: 0, hd, alt: 1700 + Math.random() * 1400, v: 105 + Math.random() * 25, x: (Math.random() - 0.5) * 2 * lim, z: (Math.random() - 0.5) * 2 * lim, lim, warn: 0 });
+    }
+  }
+  function linerStep(dt, t) {
+    for (const L of LINERS) {
+      L.x += Math.sin(L.hd) * L.v * dt; L.z -= Math.cos(L.hd) * L.v * dt;
+      if (Math.abs(L.x) > L.lim || Math.abs(L.z) > L.lim) { L.x = clamp(-L.x * 0.98, -L.lim, L.lim); L.z = clamp(-L.z * 0.98, -L.lim, L.lim); L.hd += (Math.random() - 0.5) * 1.2; const p = L.trail.geometry.attributes.position.array; for (let k = 0; k < L.N; k++) p[k * 3 + 1] = -99999; }
+      L.g.position.set(L.x, L.alt, L.z); L.g.rotation.y = -L.hd; L.g.rotation.z = Math.sin(t * 0.2 + L.hd) * 0.02;
+      L.strobe.visible = (t * 1.4 + L.hd) % 1 < 0.1;
+      L.tt -= dt;
+      if (L.tt <= 0) { L.tt = 0.45; const p = L.trail.geometry.attributes.position.array; p[L.ti * 3] = L.x - Math.sin(L.hd) * 30; p[L.ti * 3 + 1] = L.alt; p[L.ti * 3 + 2] = L.z + Math.cos(L.hd) * 30; L.ti = (L.ti + 1) % L.N; L.trail.geometry.attributes.position.needsUpdate = true; }
+      L.trail.material.color.setScalar(0.3 + E.dayF * 0.7);
+      if (S.state === 'playing' && S.pm === 'plane' && !S.crashed) {
+        const dx = S.pos.x - L.x, dy = S.pos.y - L.alt, dz = S.pos.z - L.z, d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < 55 * 55) { crash('Mid-air collision with an airliner.'); return; }
+        L.warn -= dt; if (d2 < 420 * 420 && L.warn <= 0) { L.warn = 9; toast('Traffic! Airliner close by'); beep(880, 0.12, 'square', 0.1); setTimeout(() => beep(880, 0.12, 'square', 0.1), 180); }
+      }
+    }
+  }
+
+  /* ---- environment update ---- */
+  function hourOf(sel) { return TODH[sel]; }
+  function eff() { const f = E.force || {}; return { tod: f.tod || CFG.tod || 'auto', wx: f.wx || CFG.wx || 'auto' }; }
+  function applyEnv(snap) {
+    const e = eff();
+    if (e.tod !== 'auto') E.tod = hourOf(e.tod);
+    if (e.wx !== 'auto') { Object.assign(E.tgt, WXP[e.wx]); if (snap) Object.assign(E.cur, E.tgt); }
+    else if (snap) { E.next = 0; }
+    E.skyT = 0;
+  }
+  function autoWx() {
+    const r = Math.random(); const k = r < 0.42 ? 'clear' : r < 0.62 ? 'cloudy' : r < 0.8 ? 'rain' : r < 0.9 ? 'fog' : 'storm';
+    Object.assign(E.tgt, WXP[k]); E.next = 170 + Math.random() * 200;
+  }
+  function wxName() { const c = E.cur; return c.storm > 0.5 ? 'Thunderstorm' : c.rain > 0.5 ? 'Rain' : c.fog > 0.5 ? 'Fog' : c.cloud > 0.55 ? 'Overcast' : 'Clear'; }
+  function label() { const h = Math.floor(E.tod) % 24, m = Math.floor((E.tod % 1) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ' ' + wxName(); }
+
+  const TOP = { day: [0.16, 0.40, 0.78], tw: [0.20, 0.22, 0.46], nt: [0.008, 0.016, 0.055] };
+  const HOR = { day: [0.74, 0.85, 0.95], tw: [0.98, 0.56, 0.32], nt: [0.04, 0.06, 0.12] };
+  const _sd = new T.Vector3();
+  function envUpdate(dt) {
+    const e = eff();
+    if (e.tod === 'auto') E.tod = (E.tod + dt * 24 / 900) % 24;
+    if (e.wx === 'auto') { E.next -= dt; if (E.next <= 0) autoWx(); }
+    const k = Math.min(1, dt * 0.35), c = E.cur, g = E.tgt;
+    c.cloud += (g.cloud - c.cloud) * k; c.rain += (g.rain - c.rain) * k; c.storm += (g.storm - c.storm) * k; c.fog += (g.fog - c.fog) * k;
+    const a = (E.tod - 6) / 12 * Math.PI, el = Math.sin(a);
+    sunV.set(Math.cos(a), el, 0.32).normalize();
+    const dayF = smooth(-0.1, 0.3, el), night = 1 - smooth(-0.22, 0.04, el), tw = Math.pow(clamp(1 - Math.abs(el - 0.02) / 0.3, 0, 1), 0.9);
+    const cover = Math.max(c.cloud * 0.45, c.rain * 0.72, c.storm * 0.9, c.fog * 0.85);
+    E.dayF = dayF; E.night = night; E.tw = tw;
+    /* lights */
+    const flash = E.flash;
+    hemi.intensity = (lerp(0.36, 0.8, dayF) + tw * 0.14) * (1 - 0.3 * cover) + flash * 2.4;
+    hemi.color.setRGB(lerp(0.2, 0.81, dayF), lerp(0.27, 0.89, dayF), lerp(0.45, 1, dayF));
+    hemi.groundColor.setRGB(lerp(0.05, 0.42, dayF), lerp(0.06, 0.35, dayF), lerp(0.09, 0.25, dayF));
+    if (el > -0.04) { sun.position.copy(sunV).multiplyScalar(2500); sun.intensity = 1.15 * smooth(-0.04, 0.3, el) * (1 - 0.72 * cover); sun.color.setRGB(1, lerp(0.62, 0.94, smooth(0, 0.5, el)), lerp(0.36, 0.82, smooth(0, 0.5, el))); }
+    else { sun.position.copy(sunV).multiplyScalar(-2500); sun.intensity = 0.3 * night * (1 - 0.8 * cover); sun.color.setRGB(0.55, 0.65, 1); }
+    /* sky colours */
+    E.skyT -= dt;
+    if (E.skyT <= 0 || flash > 0) {
+      E.skyT = 0.2;
+      let top = mix3(TOP.nt, TOP.day, dayF), hor = mix3(HOR.nt, HOR.day, dayF);
+      top = mix3(top, TOP.tw, tw * 0.75); hor = mix3(hor, HOR.tw, tw * 0.9);
+      const gl = (0.55 + 0.45 * dayF) * (1 - 0.35 * c.storm), gr = [0.55 * gl * (0.25 + dayF * 0.75), 0.58 * gl * (0.25 + dayF * 0.75), 0.63 * gl * (0.3 + dayF * 0.7)];
+      top = mix3(top, [gr[0] * 0.8, gr[1] * 0.8, gr[2] * 0.85], cover * 0.9); hor = mix3(hor, gr, cover);
+      const fogG = c.fog; hor = mix3(hor, [0.72 * (0.2 + dayF * 0.8), 0.74 * (0.2 + dayF * 0.8), 0.78 * (0.25 + dayF * 0.75)], fogG * 0.8);
+      top = mix3(top, hor, fogG * 0.6);
+      const pc = skyCol.array, pp = skyPos.array, gw = tw * (1 - cover * 0.7) * 0.9;
+      for (let i = 0; i < skyCol.count; i++) {
+        const x = pp[i * 3] / 9500, y = pp[i * 3 + 1] / 9500, z = pp[i * 3 + 2] / 9500;
+        const t = Math.pow(clamp(y * 1.25, 0, 1), 0.7); let r = hor[0] + (top[0] - hor[0]) * t, gg = hor[1] + (top[1] - hor[1]) * t, b = hor[2] + (top[2] - hor[2]) * t;
+        const dd = Math.max(0, x * sunV.x + y * sunV.y + z * sunV.z); const sg = Math.pow(dd, 9) * gw + Math.pow(dd, 60) * dayF * 0.25 * (1 - cover);
+        r += sg * 0.95; gg += sg * 0.5; b += sg * 0.12;
+        pc[i * 3] = r; pc[i * 3 + 1] = gg; pc[i * 3 + 2] = b;
+      }
+      skyCol.needsUpdate = true;
+      E.hor = hor;
+    }
+    skyMesh.material.color.setScalar(1 + flash * 3);
+    const hor = E.hor || HOR.day;
+    scene.fog.color.setRGB(Math.min(1, hor[0] + flash * 0.5), Math.min(1, hor[1] + flash * 0.5), Math.min(1, hor[2] + flash * 0.55));
+    const qf = { low: 3600, med: 4800, high: 6200 }[CFG.q] || 6200;
+    scene.fog.far = Math.max(260, qf * (1 - 0.3 * c.rain - 0.22 * c.storm) * (1 - 0.92 * c.fog));
+    scene.fog.near = Math.max(25, 900 * (1 - 0.95 * c.fog) * (1 - 0.35 * c.rain));
+    /* sun, moon, stars */
+    disc.visible = el > -0.08; disc.position.copy(sunV).multiplyScalar(8800);
+    disc.material.color.setRGB(1, lerp(0.55, 0.97, smooth(0, 0.5, el)), lerp(0.3, 0.86, smooth(0, 0.5, el)));
+    disc.scale.setScalar(1 + (1 - smooth(0, 0.45, el)) * 0.9);
+    disc.material.opacity = 1;
+    moon.visible = el < 0.12; moon.position.copy(sunV).multiplyScalar(-8700); moon.material.color.setScalar(0.4 + night * 0.6);
+    stars.material.opacity = night * (1 - clamp(cover * 1.25, 0, 1));
+    /* clouds */
+    if (cloudMat) {
+      const cd = (1 - cover * 0.6 * (0.4 + c.storm * 0.6));
+      cloudMat.color.setRGB(lerp(0.3, 1, dayF) * cd + tw * 0.25, lerp(0.3, 1, dayF) * cd + tw * 0.1, lerp(0.38, 1, dayF) * (cd + 0.04) + flash * 0.5);
+      cloudMat.emissive.setRGB(lerp(0.08, 0.35, dayF) * cd + tw * 0.15, lerp(0.09, 0.38, dayF) * cd + tw * 0.05, lerp(0.14, 0.43, dayF) * cd);
+    }
+    stormMat.opacity = clamp(c.storm * 1.1, 0, 0.96); stormG.visible = stormMat.opacity > 0.02;
+    stormMat.color.setRGB(0.16 * (0.25 + dayF * 0.75) + flash * 0.6, 0.18 * (0.25 + dayF * 0.75) + flash * 0.6, 0.22 * (0.3 + dayF * 0.7) + flash * 0.7);
+    if (nightPts) nightPts.material.opacity = clamp(night * 1.15 - 0.1, 0, 1) * (1 - c.fog * 0.6);
+    /* lightning */
+    if (E.flash > 0) E.flash = Math.max(0, E.flash - dt * (E.flash > 0.6 ? 6 : 3.2));
+    if (bolt.visible) { E.boltT -= dt; if (E.boltT <= 0) bolt.visible = false; }
+    if (c.storm > 0.45 && (S.state === 'playing' || S.state === 'menu')) { E.bolt -= dt; if (E.bolt <= 0) { strike(); E.bolt = 2 + Math.random() * 7; if (Math.random() < 0.3) setTimeout(() => { E.flash = Math.max(E.flash, 0.7); }, 160); } }
+    /* sounds */
+    ensureAudio();
+    if (rainG) rainG.gain.value = (muted || S.state === 'menu' ? 0.02 : 1) * c.rain * (0.07 + c.storm * 0.05);
+  }
+
+  /* ---- called after the camera is placed ---- */
+  let wasPlaying = false;
+  function post(dt) {
+    envUpdate(dt);
+    const cp = camera.position, playing = S.state === 'playing';
+    /* rain */
+    const rr = E.cur.rain;
+    rain.visible = rr > 0.03 && (S.state !== 'menu' || true);
+    if (rain.visible) {
+      if (!camInit) { camPrev.copy(cp); camInit = true; }
+      const vx = (cp.x - camPrev.x) / Math.max(dt, 0.001), vy = (cp.y - camPrev.y) / Math.max(dt, 0.001), vz = (cp.z - camPrev.z) / Math.max(dt, 0.001);
+      const cl = (v) => clamp(v, -140, 140);
+      const rvx = -cl(vx) + S.wind.x * 0.5, rvy = -45 - cl(vy), rvz = -cl(vz) + S.wind.z * 0.5, R2 = RR * 2;
+      for (let i = 0; i < RN; i++) {
+        let ox = rOff[i * 3] + rvx * dt, oy = rOff[i * 3 + 1] + rvy * dt, oz = rOff[i * 3 + 2] + rvz * dt;
+        if (ox > RR) ox -= R2; else if (ox < -RR) ox += R2; if (oy > RR) oy -= R2; else if (oy < -RR) oy += R2; if (oz > RR) oz -= R2; else if (oz < -RR) oz += R2;
+        rOff[i * 3] = ox; rOff[i * 3 + 1] = oy; rOff[i * 3 + 2] = oz;
+        const wx = cp.x + ox, wy = cp.y + oy, wz = cp.z + oz;
+        rPos[i * 6] = wx; rPos[i * 6 + 1] = wy; rPos[i * 6 + 2] = wz; rPos[i * 6 + 3] = wx - rvx * 0.022; rPos[i * 6 + 4] = wy - rvy * 0.022; rPos[i * 6 + 5] = wz - rvz * 0.022;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+      rain.material.opacity = clamp(rr * 0.5, 0, 0.5) * (0.5 + E.dayF * 0.5);
+    }
+    camPrev.copy(cp);
+    stormG.position.set(cp.x, 0, cp.z);
+    /* stars, moon and sun follow the sky group already */
+    /* camera buffet in turbulence */
+    if (playing && S.pm === 'plane' && !S.onGround && !S.crashed) {
+      const amp = E.cur.storm * 1.0 + E.cur.rain * 0.4; if (amp > 0.05) { const t = S.time; cp.x += Math.sin(t * 23) * 0.07 * amp; cp.y += Math.sin(t * 29 + 1) * 0.09 * amp + E.bumpV * 0.12; }
+    }
+    /* night: landing light */
+    const on = (E.night > 0.35 || E.cur.fog > 0.5 || E.cur.storm > 0.6) && S.pm === 'plane' && (playing || S.state === 'paused') && !S.crashed;
+    landL.intensity = on ? 2.4 : 0;
+    if (on) { const f = new T.Vector3(0, 0, -1).applyQuaternion(S.q), u = new T.Vector3(0, 1, 0).applyQuaternion(S.q); landL.position.copy(S.pos).addScaledVector(f, 3).addScaledVector(u, -0.3); landT.position.copy(S.pos).addScaledVector(f, 120).addScaledVector(u, -22); }
+    linerStep(dt, S.time);
+  }
+
+  /* ---- turbulence ---- */
+  const _q = new T.Quaternion(), _e = new T.Euler();
+  function turb(dt, s) {
+    const amp = E.cur.storm * 1.0 + E.cur.rain * 0.4 + E.cur.cloud * 0.07;
+    if (amp < 0.04 || s.onGround) { E.bumpV *= 0.9; return; }
+    const t = S.time, sn = (p) => Math.sin(t * 1.7 + p) + Math.sin(t * 3.1 + p * 2) * 0.6 + Math.sin(t * 7.3 + p * 3) * 0.3;
+    E.bump -= dt * (E.cur.storm > 0.3 ? 1 : 0.4);
+    if (E.bump <= 0) { E.bump = 3 + Math.random() * 6; E.bumpT = 0.4; E.bumpV = (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.5); }
+    let br = 0; if (E.bumpT > 0) { E.bumpT -= dt; br = E.bumpV * 0.85 * (E.cur.storm > 0.3 ? 1 : 0.4); } else E.bumpV *= 0.94;
+    _e.set(sn(1) * 0.07 * amp * dt * 2, 0, (sn(5) * 0.22 * amp + br) * dt, 'XYZ');
+    s.q.multiply(_q.setFromEuler(_e)); s.q.normalize();
+    s.pos.y += (sn(9) * 2.2 * amp + (E.bumpT > 0 ? E.bumpV * 6 * amp : 0)) * dt;
+  }
+
+  /* ---- wind from the weather ---- */
+  function wind(dt) {
+    if (S.mode === 'land' || S.mode === 'engine') return;
+    E.wd += (Math.random() - 0.5) * 0.05 * dt;
+    const mag = (0.4 + E.cur.rain * 3.2 + E.cur.storm * 8) * (1 + 0.45 * Math.sin(S.time * 0.37) * Math.sin(S.time * 0.11 + 2));
+    S.wind = { x: Math.cos(E.wd) * mag, z: Math.sin(E.wd) * mag };
+  }
+
+  /* ================= career ================= */
+  const KEY = 'hf_career';
+  const P = Object.assign({ cash: 0, jobs: 0, km: 0, best: 0, ach: {}, log: [], seed: 1 }, (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} };
+  const RANKS = [['Student pilot', 0], ['Private pilot', 3], ['Commercial pilot', 8], ['Senior captain', 16], ['Chief pilot', 30], ['Aviation legend', 60]];
+  const rankIdx = () => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (P.jobs >= RANKS[i][1]) r = i; return r; };
+  const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const mmss = (t) => { t = Math.max(0, Math.ceil(t)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const JT = [
+    { k: 'cargo', name: 'Cargo run', mult: 1, tl: 1.45, d: 'Deliver freight' },
+    { k: 'mail', name: 'Express mail', mult: 1.15, tl: 1.2, d: 'Tight schedule' },
+    { k: 'medevac', name: 'Medevac flight', mult: 1.6, tl: 1.1, gentle: true, d: 'Smooth landing needed' },
+    { k: 'charter', name: 'VIP charter', mult: 1.35, tl: 1.35, gentle: true, d: 'Passengers want comfort' }
+  ];
+  const CONDS = [
+    { k: 'day', name: 'Clear day', m: 1, tod: 'day', wx: 'clear' }, { k: 'dusk', name: 'Dusk', m: 1.15, tod: 'dusk', wx: 'cloudy', min: 1 },
+    { k: 'rain', name: 'Rain', m: 1.25, tod: 'day', wx: 'rain', min: 1 }, { k: 'night', name: 'Night', m: 1.35, tod: 'night', wx: 'clear', min: 1 },
+    { k: 'fog', name: 'Fog', m: 1.4, tod: 'dawn', wx: 'fog', min: 2 }, { k: 'storm', name: 'Thunderstorm', m: 1.7, tod: 'day', wx: 'storm', min: 3 }
+  ];
+  const ACH = [
+    ['first', 'First contract', 'Complete a contract'], ['perfect', 'Perfect touchdown', 'Landing score 900+'], ['night', 'Night owl', 'Deliver at night'],
+    ['storm', 'Storm rider', 'Deliver in a thunderstorm'], ['fog', 'Blind faith', 'Deliver in fog'], ['long', 'Long haul', 'A contract over 9 km'],
+    ['medic', 'Life saver', 'Medevac with a smooth landing'], ['jet', 'Jet set', 'Deliver with the Falcon Jet'], ['ten', 'Veteran', '10 contracts done'], ['rich', 'Sky tycoon', 'Earn $5,000 in total']
+  ];
+  let board = [];
+  function genBoard() {
+    const from = AIRPORTS[S.startAp], r = rankIdx(), cr = (a) => Math.abs(Math.sin(P.seed * 12.9898 + a * 78.233) * 43758.5453) % 1;
+    const dests = AIRPORTS.filter((a, i) => i !== S.startAp).map((a) => ({ a, d: Math.hypot(a.x - from.x, a.z - from.z) })).sort((p, q) => p.d - q.d);
+    board = [];
+    const pool = CONDS.filter((c) => (c.min || 0) <= r + (P.jobs > 0 ? 0 : 0));
+    for (let i = 0; i < 4; i++) {
+      const dd = dests[Math.floor(cr(i + 1) * Math.min(dests.length, 6))] || dests[0];
+      const jt = JT[Math.floor(cr(i + 11) * JT.length)], cd = i === 0 ? CONDS[0] : pool[Math.floor(cr(i + 21) * pool.length)];
+      const dist = dd.d, reward = Math.round((dist / 1000 * 55 + 120) * jt.mult * cd.m / 5) * 5;
+      const lim = Math.round(70 + dist / (PL.effV * 0.95) * jt.tl);
+      board.push({ jt, cd, to: dd.a, from, dist, reward, lim });
+    }
+  }
+  function renderBoard() {
+    const el$ = $('career'), r = rankIdx(), nxt = RANKS[r + 1];
+    const chips = ACH.map((a) => '<span class="ach' + (P.ach[a[0]] ? ' on' : '') + '" title="' + a[2] + '">' + a[1] + '</span>').join('');
+    el$.innerHTML = '<div class="card glass" style="display:block;max-width:820px;margin:auto"><h1 style="font-size:30px;margin:0 0 6px">Career</h1>' +
+      '<div class="credits"><div class="credit">Rank <b>' + RANKS[r][0] + '</b></div><div class="credit">Cash <b>' + money(P.cash) + '</b></div><div class="credit">Contracts <b>' + P.jobs + '</b></div><div class="credit">Distance <b>' + P.km.toFixed(1) + ' km</b></div></div>' +
+      (nxt ? '<div class="carbar"><i style="width:' + Math.round((P.jobs - RANKS[r][1]) / (nxt[1] - RANKS[r][1]) * 100) + '%"></i></div><div class="carnote">' + (nxt[1] - P.jobs) + ' more contract' + (nxt[1] - P.jobs > 1 ? 's' : '') + ' to ' + nxt[0] + (r < 3 ? '. New weather and night work unlocks with rank.' : '') + '</div>' : '<div class="carnote">Top rank reached.</div>') +
+      '<div class="btns" style="margin-top:12px">' + board.map((b, i) => '<button class="btn' + (i === 0 ? ' primary' : '') + '" data-job="' + i + '">' + b.jt.name + ' to ' + b.to.name + '<span style="float:right" class="num">' + money(b.reward) + '</span><small>' + fmtDist(b.dist) + ' · ' + mmss(b.lim) + ' limit · ' + b.cd.name + (b.cd.m > 1 ? ' bonus' : '') + ' · ' + b.jt.d + '</small></button>').join('') + '</div>' +
+      '<div class="mini"><button id="carAp">From: ' + AIRPORTS[S.startAp].name + '</button><button id="carPl">Plane: ' + PL.name + '</button><button id="carNew">New contracts</button><button id="carBack">Back</button></div>' +
+      '<div class="lbl" style="margin-top:14px">Achievements ' + Object.keys(P.ach).length + '/' + ACH.length + '</div><div class="achs">' + chips + '</div>' +
+      (P.log.length ? '<div class="lbl" style="margin-top:12px">Logbook</div><div class="carnote">' + P.log.slice(0, 5).map((l) => l.ok ? l.txt : '<span style="color:#ff9a8a">' + l.txt + '</span>').join('<br>') + '</div>' : '') + '</div>';
+    el$.querySelectorAll('[data-job]').forEach((b) => b.addEventListener('click', () => { CAR.job = board[+b.dataset.job]; CAR.job.paid = false; startGame('career'); }));
+    $('carAp').addEventListener('click', () => { setStartAp(S.startAp + 1); genBoard(); renderBoard(); });
+    $('carPl').addEventListener('click', () => { setPlaneType(PLANE_KEYS[(PLANE_KEYS.indexOf(CFG.plane) + 1) % PLANE_KEYS.length]); genBoard(); renderBoard(); });
+    $('carNew').addEventListener('click', () => { P.seed++; save(); genBoard(); renderBoard(); });
+    $('carBack').addEventListener('click', () => { showScreen('menu'); menuText(); });
+  }
+  function openBoard() { genBoard(); renderBoard(); showScreen('career'); }
+  const CAR = { job: null };
+  const jobEl = document.createElement('div'); jobEl.id = 'job'; jobEl.hidden = true; document.body.appendChild(jobEl);
+  function menuText() {
+    const b = $('btnCareer'); if (b) b.innerHTML = 'Career<small>' + RANKS[rankIdx()][0] + ' · ' + money(P.cash) + '. Take contracts, deliver on time, earn rank.</small>';
+    $('todBtn').textContent = 'Time: ' + ({ auto: 'Auto cycle', day: 'Day', dusk: 'Dusk', night: 'Night', dawn: 'Dawn' }[CFG.tod] || 'Auto cycle');
+    $('wxBtn').textContent = 'Weather: ' + ({ auto: 'Auto', clear: 'Clear', rain: 'Rain', storm: 'Storm', fog: 'Fog' }[CFG.wx] || 'Auto');
+  }
+  function cycle(key, list) { CFG[key] = list[(list.indexOf(CFG[key]) + 1) % list.length]; applyCfg(); applyEnv(true); menuText(); }
+
+  function begin(mode) {
+    if (mode === 'career' && CAR.job) {
+      const j = CAR.job; E.force = { tod: j.cd.tod, wx: j.cd.wx }; j.t = 0; j.chk = false;
+      S.wpt = { name: j.to.name, x: j.to.x, z: j.to.z }; jobEl.hidden = false; S.score = 0;
+      setTimeout(() => radio('Tower', CALLSIGN + ', ' + AIRPORTS[S.startAp].name + ' Tower. Contract: ' + j.jt.name + ' to ' + j.to.name + ', ' + fmtDist(j.dist) + '. Conditions ' + j.cd.name + '. Cleared for departure.', 'tower'), 400);
+    } else { E.force = null; jobEl.hidden = true; if (S.wpt && S.wpt.career) S.wpt = null; }
+    if (mode === 'career' && CAR.job) S.wpt.career = true;
+    applyEnv(true);
+  }
+  function achCheck(j, sc, night, storm) {
+    const got = [], t = (id, ok) => { if (ok && !P.ach[id]) { P.ach[id] = 1; got.push(ACH.find((a) => a[0] === id)[1]); } };
+    t('first', true); t('perfect', sc >= 900); t('night', j.cd.k === 'night'); t('storm', j.cd.k === 'storm'); t('fog', j.cd.k === 'fog');
+    t('long', j.dist > 9000); t('medic', j.jt.k === 'medevac' && sc >= 600); t('jet', CFG.plane === 'jet'); t('ten', P.jobs >= 10); t('rich', P.cash >= 5000);
+    return got;
+  }
+  function succeed(s) {
+    const j = CAR.job, sc = s.score, over = Math.max(0, j.t - j.lim);
+    const q = (j.jt.gentle ? 0.35 + 0.65 * sc / 1000 : 0.6 + 0.4 * sc / 1000), late = over > 0 ? 0.6 : 1;
+    const pay = Math.round(j.reward * q * late / 5) * 5; const r0 = rankIdx();
+    P.cash += pay; P.jobs++; P.km += j.dist / 1000; P.best = Math.max(P.best, sc);
+    const got = achCheck(j, sc);
+    P.log.unshift({ ok: true, txt: j.jt.name + ' ' + j.from.name + ' to ' + j.to.name + ' · ' + money(pay) + ' · landing ' + sc }); P.log.length = Math.min(P.log.length, 12);
+    save(); j.paid = true;
+    const r1 = rankIdx(); S.score = pay;
+    let txt = 'Delivered to ' + j.to.name + '. Landing ' + sc + ', time ' + mmss(j.t) + (over > 0 ? ' (late, reduced pay)' : '') + '. Pay ' + money(pay) + '.';
+    if (r1 > r0) txt += ' PROMOTED to ' + RANKS[r1][0] + '!';
+    if (got.length) txt += ' Achievement' + (got.length > 1 ? 's' : '') + ': ' + got.join(', ') + '.';
+    return txt;
+  }
+  function fail(title, reason, crashed) {
+    const j = CAR.job; let fee = 0;
+    if (crashed) { fee = Math.min(P.cash, 100); P.cash -= fee; }
+    P.log.unshift({ ok: false, txt: j.jt.name + ' to ' + j.to.name + ' failed' + (fee ? ' · repair ' + money(fee) : '') }); P.log.length = Math.min(P.log.length, 12); save();
+    S.score = 0; j.paid = false;
+    return { title: 'Contract failed', reason: reason + (fee ? ' Repair bill ' + money(fee) + '.' : ' No pay this time.') };
+  }
+  /* returns true when the flight was ended */
+  function tick(dt, s) {
+    wind(dt);
+    if (s.mode !== 'career' || !CAR.job) return false;
+    const j = CAR.job; if (s.started) j.t += dt;
+    j.u = (j.u || 0) - dt;
+    if (j.u <= 0) { j.u = 0.25; const left = j.lim - j.t, d = Math.hypot(j.to.x - s.pos.x, j.to.z - s.pos.z); jobEl.innerHTML = j.jt.name + ' &rarr; <b>' + j.to.name + '</b> · ' + fmtDist(d) + ' · <span style="' + (left < 30 ? 'color:#ffb454' : '') + '">' + (left >= 0 ? mmss(left) : 'late +' + mmss(-left)) + '</span> · ' + money(j.reward); }
+    if (j.t > j.lim + 60) { endGame('Contract expired', 'Too late. The customer found another pilot.', false); return true; }
+    if (s.landing && s.landing.done && !s.landing.chk && (s.speed < 1.5 || s.landing.t > 25) && s.onGround) {
+      s.landing.chk = true;
+      const atDest = Math.hypot(s.pos.x - j.to.x, s.pos.z - j.to.z) < j.to.half + 300 && runwayAt(s.pos.x, s.pos.z);
+      if (atDest) { j.settledTxt = succeed(s); endGame('Contract complete', j.settledTxt, false); return true; }
+      toast('This is not ' + j.to.name + '. Take off again.');
+    }
+    return false;
+  }
+  function endHook(title, reason, crashed) {
+    if (S.mode !== 'career' || !CAR.job) return { title, reason };
+    if (CAR.job.paid || title === 'Contract complete') { const l = document.querySelector('#over .stats .lbl'); if (l) l.textContent = 'Earned ($)'; return { title, reason }; }
+    const o = fail(title, reason, crashed); const l = document.querySelector('#over .stats .lbl'); if (l) l.textContent = 'Earned ($)'; return o;
+  }
+  function preStart(mode) { if (mode === 'career' && (!CAR.job || CAR.job.paid)) { openBoard(); return true; } return false; }
+
+  /* menu wiring */
+  $('btnCareer').addEventListener('click', openBoard);
+  $('todBtn').addEventListener('click', () => cycle('tod', ['auto', 'day', 'dusk', 'night', 'dawn']));
+  $('wxBtn').addEventListener('click', () => cycle('wx', ['auto', 'clear', 'rain', 'storm', 'fog']));
+  window.addEventListener('keydown', (ev) => { if (ev.code === 'KeyK' && (S.state === 'playing' || S.state === 'paused')) document.body.classList.toggle('photo'); });
+  applyEnv(true); menuText();
+  return { post, turb, tick, label, begin, endHook, preStart, openBoard, menuText, E, P, CAR, applyEnv, strike, LINERS, thunder, board: () => board };
+})();
 
 /* ---------- UI wiring ---------- */
 $('btnRings').addEventListener('click', () => startGame('rings'));
@@ -3178,7 +3611,7 @@ if (UPD) {
 buildWorldMap();
 setPlaneType(CFG.plane, true);
 applyCfg();
-window.__hf = { exitAction, PARKED, setPlaneType, PL: () => PL, goMenu, TI, CFG, applyCfg, updateRadio, setMapSpan, mapState: () => ({ mapSpan, mapFollow, mapNorthUp, trail: TRAIL.length }), step, findApproach, ENDS, S, AIRPORTS, TOWNS, LANDMARKS, COLLIDERS, ROADS, BUILDINGS, terrainHeight, groundAt, slopeAt, startGame, toggleMap, setStartAp };
+window.__hf = { get V2() { return V2; }, exitAction, PARKED, setPlaneType, PL: () => PL, goMenu, TI, CFG, applyCfg, updateRadio, setMapSpan, mapState: () => ({ mapSpan, mapFollow, mapNorthUp, trail: TRAIL.length }), step, findApproach, ENDS, S, AIRPORTS, TOWNS, LANDMARKS, COLLIDERS, ROADS, BUILDINGS, terrainHeight, groundAt, slopeAt, startGame, toggleMap, setStartAp };
 goMenu();
 requestAnimationFrame(frame);
 })();

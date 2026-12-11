@@ -1,10 +1,23 @@
 {
- "latest": "1.9.1",
+ "latest": "2.0",
  "versions": [
+  {
+   "v": "2.0",
+   "file": "HorizonFlight-2.0.html",
+   "size": 833297,
+   "date": "2026-12-11",
+   "notes": [
+    "Day and night cycle with sunsets, stars, a moon, glowing towns and cities, and a landing light",
+    "Real weather: rain, fog and thunderstorms with lightning, thunder, wind gusts and turbulence. Pick time and weather in the menu or let it change by itself",
+    "Career mode: contracts (cargo, mail, medevac, VIP charter) between airfields, with time limits, pay, ranks, a logbook and 10 achievements",
+    "Airliner traffic with contrails. Do not hit them",
+    "Photo mode: press K to hide the HUD"
+   ]
+  },
   {
    "v": "1.9.1",
    "file": "HorizonFlight-1.9.1.html",
-   "size": 798650,
+   "size": 833303,
    "date": "2026-12-11",
    "notes": [
     "Fixes: buildings no longer float on slopes, airships face the way they fly, rings spread over the whole big world, two new airfields moved away from mountains",
