@@ -3798,10 +3798,17 @@ if (BIG) V3 = (function () {
     }
     /* y profile : land follows the ground, water is bridged */
     const y = gy.map((v) => Math.max(v, 0.2) + 0.35);
+    { /* realistic grades: never steeper than 7%. Only fills (raises) so the road never goes under the ground */
+      const LIM = 0.07 * 16;
+      for (let pass = 0; pass < 4; pass++) {
+        for (let k = 1; k < n; k++) if (y[k] < y[k - 1] - LIM) y[k] = y[k - 1] - LIM;
+        for (let k = n - 2; k >= 0; k--) if (y[k] < y[k + 1] - LIM) y[k] = y[k + 1] - LIM;
+      }
+    }
     const runs = []; for (let k = 0; k < n;) { if (wet[k]) { let e = k; while (e + 1 < n && wet[e + 1]) e++; runs.push([Math.max(0, k - 1), Math.min(n - 1, e + 1)]); k = e + 1; } else k++; }
     for (const [r0, r1] of runs) {
-      const len = (r1 - r0) * 16, clr = clamp(len * 0.06, 3.2, 20), yA = y[r0], yB = y[r1];
-      for (let k = r0; k <= r1; k++) { const t = (k - r0) / Math.max(1, r1 - r0); y[k] = lerp(yA, yB, t) + clr * Math.pow(Math.sin(Math.PI * t), 0.7); }
+      const len = (r1 - r0) * 16, clr = clamp(len * 0.035, 3, 16), yA = y[r0], yB = y[r1];
+      for (let k = r0; k <= r1; k++) { const t = (k - r0) / Math.max(1, r1 - r0); y[k] = lerp(yA, yB, t) + clr * Math.pow(Math.sin(Math.PI * t), 1.5); }
       BRIDGES.push({ r0, r1, len, hw, clr });
     }
     /* light smoothing of land only, never below the ground */
@@ -3815,7 +3822,8 @@ if (BIG) V3 = (function () {
       const x = P[k][0], z = P[k][1], dx = tx[k], dz = tz[k], px = -dz * H, pz = dx * H;
       if (k) dist += 16; totalLen += 16;
       Lp.push([x - px, y[k], z - pz]); Rp.push([x + px, y[k], z + pz]); v0.push(dist / 32);
-      const sk = isBr[k] ? 1.5 : 3.6;
+      const lowT = Math.min(terrainHeight(x - px * 1.8, z - pz * 1.8), terrainHeight(x + px * 1.8, z + pz * 1.8), terrainHeight(x, z));
+      const sk = isBr[k] ? 1.5 : clamp(y[k] - lowT + 0.8, 3.6, 60);
       Lg.push([x - px, y[k] - sk, z - pz]); Rg.push([x + px, y[k] - sk, z + pz]);
     }
     /* split into land and bridge parts for materials */
@@ -3916,18 +3924,38 @@ if (BIG) V3 = (function () {
   const pick = hwy.filter((h) => h.pts.length > 30);
   for (let i = 0; i < NCAR && pick.length; i++) {
     const hw = pick[Math.floor(hash(i, 91) * pick.length)], dir = hash(i, 17) < 0.5 ? 1 : -1, truck = hash(i, 5) < 0.18;
-    cars.push({ hw, s: hash(i, 33) * (hw.pts.length - 2) * 16, v: (truck ? 14 : 20) + hash(i, 44) * 9, dir, lane: (hw.big ? 3.4 : 2.3) * dir * -1, truck });
+    cars.push({ hw, s: hash(i, 33) * (hw.pts.length - 2) * 16, v: (truck ? 14 : 20) + hash(i, 44) * 9, v0: 0, dir, lane: (hw.big ? 3.4 : 2.3) * dir * -1, truck });
     carBody.setColorAt(i, col.setHex(truck ? 0xe9e9e6 : bodyC[Math.floor(hash(i, 7) * bodyC.length)]));
   }
   scene.add(carBody, carTop, carLight);
   const co = new T.Object3D(), cp = new T.Vector3();
+  let trBuilt = false, hitCool = 0;
   function trafficStep(dt) {
+    if (!trBuilt) { trBuilt = true; for (const c of cars) { c.v0 = c.v; c.wx = 1e6; c.wz = 1e6; c.fdx = 0; c.fdz = 1; c.stun = 0; } const m = new Map(); for (const c of cars) { const k = c.hw; if (!m.has(k)) m.set(k, []); m.get(k).push(c); } for (const [, a] of m) for (const c of a) c.grp = a; }
+    hitCool -= dt;
+    const drv = V.on && VEH[V.k].kind === 'car';
     for (let i = 0; i < cars.length; i++) {
       const c = cars[i], P = c.hw.pts, n = P.length, len = (n - 1) * 16;
+      /* car following: slow to the speed of whoever is ahead in the same lane, brake if close */
+      let want = c.v0, gap = 1e9;
+      if (c.grp) for (const o of c.grp) { if (o === c || o.dir !== c.dir || o.lane !== c.lane) continue; const d = (o.s - c.s) * c.dir; if (d > 0 && d < gap) { gap = d; if (d < 38) want = Math.min(want, o.v * (d < 12 ? 0.5 : 0.95)); } }
+      if (drv) { const px = V.x - c.wx, pz = V.z - c.wz, dd = Math.hypot(px, pz); if (dd < 34 && dd > 0.1) { const fwx = c.fdx * c.dir, fwz = c.fdz * c.dir, ahead = (px * fwx + pz * fwz), lat = Math.abs(px * -fwz + pz * fwx); if (ahead > 0 && lat < 3.4) want = Math.min(want, ahead < 12 ? 0 : 6 + ahead * 0.3); } }
+      c.stun = Math.max(0, c.stun - dt);
+      if (c.stun > 0) want = 0;
+      c.v += clamp(want - c.v, -(c.truck ? 7 : 9) * dt, 3.2 * dt);
       c.s += c.v * dt * c.dir; if (c.s > len - 1) { c.s = len - 1; c.dir = -1; c.lane = -c.lane; } else if (c.s < 1) { c.s = 1; c.dir = 1; c.lane = -c.lane; }
       const k = Math.min(n - 2, Math.floor(c.s / 16)), t = c.s / 16 - k, a = P[k], b = P[k + 1];
       let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
       const x = lerp(a[0], b[0], t) - dz * c.lane, z = lerp(a[1], b[1], t) + dx * c.lane, y = lerp(c.hw.y[k], c.hw.y[k + 1], t) + 0.55, yaw = Math.atan2(dx * c.dir, dz * c.dir);
+      c.wx = x; c.wz = z; c.fdx = dx; c.fdz = dz;
+      if (drv) { const rx = V.x - x, rz = V.z - z, R = c.truck ? 3.8 : 2.9; if (rx * rx + rz * rz < R * R && Math.abs(V.y - y) < 2.4) {
+        const d = Math.hypot(rx, rz) || 0.01, nx = rx / d, nz = rz / d, cvx = dx * c.dir * c.v, cvz = dz * c.dir * c.v;
+        const rel = Math.hypot(V.vx - cvx, V.vz - cvz), vn = (V.vx - cvx) * nx + (V.vz - cvz) * nz;
+        V.x = x + nx * R; V.z = z + nz * R;
+        if (vn < 0) { V.vx -= nx * vn * 1.2; V.vz -= nz * vn * 1.2; V.vx = V.vx * 0.8 + cvx * 0.2; V.vz = V.vz * 0.8 + cvz * 0.2; }
+        if (hitCool <= 0 && rel > 2) { hitCool = 0.6; c.stun = 2.5;
+          if (rel > 4) { V.hp -= Math.min(40, (rel - 3) * 1.4 * (c.truck ? 1.5 : 1)); try { crashSound(); } catch (e) {} S.shake = Math.min(1, rel / 25); toast('Collision! Damage ' + Math.round(100 - V.hp) + '%'); } }
+      } }
       co.position.set(x, y, z); co.rotation.set(0, yaw, 0); co.scale.set(c.truck ? 1.25 : 1, c.truck ? 1.7 : 1, c.truck ? 2.3 : 1); co.updateMatrix(); carBody.setMatrixAt(i, co.matrix);
       co.scale.set(c.truck ? 0.9 : 1, c.truck ? 1.2 : 1, c.truck ? 0.5 : 1); co.position.set(x - dx * c.dir * (c.truck ? -1.6 : 0.2), y + (c.truck ? 1.1 : 0.8), z - dz * c.dir * (c.truck ? -1.6 : 0.2)); co.updateMatrix(); carTop.setMatrixAt(i, co.matrix);
       co.scale.set(1, 1, 1); co.position.set(x + dx * c.dir * 2.2 * (c.truck ? 2.3 : 1), y + 0.1, z + dz * c.dir * 2.2 * (c.truck ? 2.3 : 1)); co.updateMatrix(); carLight.setMatrixAt(i, co.matrix);

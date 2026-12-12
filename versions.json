@@ -1,10 +1,21 @@
 {
- "latest": "3.2",
+ "latest": "3.3",
  "versions": [
+  {
+   "v": "3.3",
+   "file": "HorizonFlight-3.3.html",
+   "size": 918619,
+   "date": "2026-12-12",
+   "notes": [
+    "Highways fixed: roads no longer climb cliffs. Grades are capped at 7% with proper embankments, and bridge ramps are gentler",
+    "Traffic is realistic: cars keep a safe distance, slow down for you, and collide with you. Crashes cause damage, a shake and a sound",
+    "Traffic cars stop for a moment after a crash instead of driving through you"
+   ]
+  },
   {
    "v": "3.2",
    "file": "HorizonFlight-3.2.html",
-   "size": 915966,
+   "size": 918619,
    "date": "2026-12-12",
    "notes": [
     "Professional polish: every screen now follows your colour theme (settings, garage, pause, results)",
