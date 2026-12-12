@@ -1,6 +1,17 @@
 {
- "latest": "3.0",
+ "latest": "3.1",
  "versions": [
+  {
+   "v": "3.1",
+   "file": "HorizonFlight-3.1.html",
+   "size": 914523,
+   "date": "2026-12-12",
+   "notes": [
+    "Ultra graphics: real-time plane shadows, filmic colour grading, a sun glow that follows the real sun, wave-lit moving water and a soft vignette. Turn it off in Settings (Ultra graphics: Standard)",
+    "Ultra UI: new glass panels, a heading compass tape with cardinal points, glowing speed readout and throttle bar, animated screens",
+    "Five colour themes (Cyan, Amber, Emerald, Violet, Rose), interface size slider and a Minimal HUD style, all in Settings"
+   ]
+  },
   {
    "v": "3.0",
    "file": "HorizonFlight-3.0.html",
