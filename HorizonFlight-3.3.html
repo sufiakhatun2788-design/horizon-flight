@@ -312,6 +312,31 @@ body.vehmode #compass{display:none}
 .screen{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #hud .glass{backdrop-filter:blur(14px) saturate(1.3)}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+
+/* ===== phone fit pass ===== */
+body.touch.vehmode #job{left:calc(106px + var(--sl));transform:none;top:calc(46px + var(--st));max-width:calc(100vw - 230px - var(--sl));font-size:12px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch.vehmode #speedBox .big{font-size:22px}
+body.touch #compass{background:rgba(9,16,26,.5);border-radius:10px;-webkit-mask-image:none;mask-image:none;border:1px solid rgba(255,255,255,.14)}
+body.touch #compass{left:calc(190px + var(--sl));transform:none;top:calc(66px + var(--st));width:min(300px,calc(100vw - 190px - var(--sl) - 250px));min-width:110px;height:26px}
+body.touch #radio{left:calc(190px + var(--sl));transform:none;width:calc(100vw - 206px - var(--sl) - var(--sr) - 90px);max-width:430px;top:calc(96px + var(--st))}
+body.touch #timeBox{top:calc(98px + var(--st))}
+@media (max-width:640px){
+  body.touch #ttop{gap:5px;right:calc(6px + var(--sr))}
+  body.touch #ttop .tb,body.touch #ttop button{padding:6px 9px;font-size:11px;min-width:0}
+  body.touch #speedBox{left:calc(92px + var(--sl));padding:3px 7px;gap:0 3px}
+  body.touch #speedBox .big{font-size:16px;margin-right:3px}
+  body.touch #speedBox .v{font-size:10px;margin-right:3px}
+  body.touch #speedBox .lbl{font-size:7px}
+  body.touch #sysBox{left:calc(92px + var(--sl))}
+  body.touch #compass,body.touch #radio{left:calc(176px + var(--sl))}
+}
+@media (max-width:600px){body.touch #sysBox>:nth-child(7),body.touch #sysBox>:nth-child(8){display:none}body.touch #scoreBox{transform:scale(.85);transform-origin:top left}body.touch #speedBox{left:calc(98px + var(--sl))}body.touch #sysBox{left:calc(98px + var(--sl))}}
+@media (max-height:340px){
+  #joy{width:104px;height:104px;left:calc(14px + var(--sl));bottom:calc(10px + var(--sb))}
+  body.touch #navTxt{top:calc(180px + var(--st));max-width:150px}
+  body.touch #ilsBox{width:70px}
+  body.touch #tbtns{transform:scale(.88);transform-origin:bottom right}
+}
 </style>
 </head>
 <body>
