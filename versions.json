@@ -1,6 +1,17 @@
 {
- "latest": "3.1",
+ "latest": "3.2",
  "versions": [
+  {
+   "v": "3.2",
+   "file": "HorizonFlight-3.2.html",
+   "size": 915966,
+   "date": "2026-12-12",
+   "notes": [
+    "Professional polish: every screen now follows your colour theme (settings, garage, pause, results)",
+    "The compass tape shows a marker for your selected route waypoint",
+    "Cleaner panels with stronger blur, accent underlines on screen titles, themed buttons and sliders, slim scrollbars"
+   ]
+  },
   {
    "v": "3.1",
    "file": "HorizonFlight-3.1.html",
