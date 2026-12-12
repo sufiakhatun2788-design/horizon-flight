@@ -1,10 +1,25 @@
 {
- "latest": "2.0",
+ "latest": "3.0",
  "versions": [
+  {
+   "v": "3.0",
+   "file": "HorizonFlight-3.0.html",
+   "size": 903400,
+   "date": "2026-12-12",
+   "notes": [
+    "A much bigger world: 20 km wide, 6 cities, 38 towns and 11 airfields",
+    "Proper airports: long wide runways, taxiways, aprons, terminals with jet bridges, control towers, hangars, approach lights and real runway markings",
+    "Highways with lane markings link every city, town and airport. Cable-stayed bridges cross the water, with live traffic on the roads",
+    "Drive cars and sail boats. Courier jobs pay cash",
+    "Garage: buy 6 cars, 4 boats and 2 new planes (Bush Cub and Skyliner 100). Everyone gets $2,500 to start",
+    "New scenery: harbours with ships and cranes, factories with smoking chimneys, gas stations, billboards, parked cars and tree-lined roads",
+    "Realism: wet runways brake worse in rain, blue taxiway lights and brighter dusk"
+   ]
+  },
   {
    "v": "2.0",
    "file": "HorizonFlight-2.0.html",
-   "size": 833297,
+   "size": 903400,
    "date": "2026-12-11",
    "notes": [
     "Day and night cycle with sunsets, stars, a moon, glowing towns and cities, and a landing light",

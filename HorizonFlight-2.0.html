@@ -252,6 +252,12 @@ body.touch #toast{font-size:15px;top:calc(66px + var(--st))}
 .carnote{font-size:12.5px;color:var(--dim);margin-top:5px;line-height:1.5}
 #job{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:rgba(8,16,26,.78);border:1px solid var(--line);border-radius:99px;padding:6px 16px;font-size:13px;pointer-events:none;white-space:nowrap;z-index:5}
 body.photo #hud,body.photo #job,body.photo #radio{display:none!important}
+.gtabs{display:flex;gap:8px;margin:12px 0 4px}.gtabs button{font:600 13px var(--ui);color:var(--dim);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}.gtabs button.on{color:#14202c;background:var(--cyan);border-color:var(--cyan)}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}.gi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.04)}.gi.sel{border-color:var(--amber)}
+.gn{display:flex;justify-content:space-between;gap:8px;font-size:15px}.gd{font-size:12.5px;color:var(--dim);margin:3px 0 6px;min-height:32px}.gs{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--dim)}.gst i{display:inline-block;height:5px;background:var(--cyan);border-radius:3px;vertical-align:middle;margin-left:3px}
+.ga{margin-top:8px}.ga button{font:600 13px var(--ui);background:var(--amber);color:#14202c;border:none;border-radius:8px;padding:7px 14px;cursor:pointer}.ga button:disabled{background:rgba(255,255,255,.12);color:var(--dim);cursor:default}.ga button.go{background:var(--cyan)}
+body.vehmode #adiBox,body.vehmode #sysBox,body.vehmode #tbExit{display:none!important}
+body.vehmode #tbtns .tb:not([data-hold="brake"]):not([data-act="mute"]){display:none!important}
 </style>
 </head>
 <body>
@@ -388,6 +394,7 @@ body.photo #hud,body.photo #job,body.photo #radio{display:none!important}
         <button class="btn" id="btnLand">Landing practice<small>Start on final approach in a crosswind. Gear and flaps are up. Land and stop.</small></button>
         <button class="btn" id="btnEng">Engine failure<small>The engine quits far from the runway. Glide down and land safely, on an airfield or in a field.</small></button>
         <button class="btn" id="btnCareer">Career<small>Contracts, ranks and achievements.</small></button>
+        <button class="btn" id="btnGarage">Garage<small>Buy planes, cars and boats with your cash, then drive or sail.</small></button>
         <button class="btn" id="btnFree">Free flight<small>No timer, no rings. Explore the island and practise landings.</small></button>
       </div>
       <div class="mini">
@@ -487,6 +494,7 @@ body.photo #hud,body.photo #job,body.photo #radio{display:none!important}
 </div>
 
 <div id="career" class="screen" hidden></div>
+<div id="garage" class="screen" hidden></div>
 
 <div id="over" class="screen" hidden>
   <div class="card small glass">
@@ -550,27 +558,32 @@ function fbm(x, z) {
 
 /* ---------- world ---------- */
 const BIG = MORE;
-const SP = BIG ? 2.1 : 1;
-const WORLD = BIG ? 14000 : 7000, HALF = WORLD / 2;
+const SP = BIG ? 3.0 : 1;
+const WORLD = BIG ? 20000 : 7000, HALF = WORLD / 2;
 const EDGE_WARN = HALF - 500, EDGE_OUT = HALF - 100;
 const AIRPORTS = [
-  { id: 'HOME', name: 'Horizon Island', type: 'airport', x: 0, z: -230, elev: 6, half: 385 },
-  { id: 'SEAV', name: 'Seaview Field', type: 'airport', x: 1900, z: 1250, elev: 6, half: 330 },
-  { id: 'HIGH', name: 'Highland Strip', type: 'airport', x: -1700, z: -1700, elev: 95, half: 260 }
+  { id: 'HOME', name: 'Horizon Island', type: 'airport', x: 0, z: -230, elev: 6, half: 700 },
+  { id: 'SEAV', name: 'Seaview Field', type: 'airport', x: 1900, z: 1250, elev: 6, half: 650 },
+  { id: 'HIGH', name: 'Highland Strip', type: 'airport', x: -1700, z: -1700, elev: 95, half: 450 }
 ];
 if (BIG) AIRPORTS.push(
-  { id: 'SOUT', name: 'Southern Cross', type: 'airport', x: 0, z: 4400, elev: 19, half: 380 },
-  { id: 'FROS', name: 'Frostline Airfield', type: 'airport', x: 3600, z: -5500, elev: 52, half: 400 },
-  { id: 'WEST', name: 'Westmarch Strip', type: 'airport', x: -6000, z: -5650, elev: 57, half: 300 },
-  { id: 'EAST', name: 'Eastern Heights', type: 'airport', x: 5200, z: 5200, elev: 54, half: 420 }
+  { id: 'SOUT', name: 'Southern Cross', type: 'airport', x: 0, z: 4400, elev: 19, half: 800 },
+  { id: 'FROS', name: 'Frostline Airfield', type: 'airport', x: 3600, z: -5500, elev: 52, half: 700 },
+  { id: 'WEST', name: 'Westmarch Strip', type: 'airport', x: -6000, z: -5650, elev: 57, half: 500 },
+  { id: 'EAST', name: 'Eastern Heights', type: 'airport', x: 5200, z: 5200, elev: 54, half: 900 },
+  { id: 'MERI', name: 'Meridian International', type: 'airport', x: 5250, z: 8250, elev: 49, half: 1250 },
+  { id: 'WIND', name: 'Windermoor Field', type: 'airport', x: -8700, z: 3150, elev: 55, half: 550 },
+  { id: 'IRON', name: 'Ironport Airfield', type: 'airport', x: 6300, z: -7050, elev: 56, half: 750 },
+  { id: 'LAKE', name: 'Lakeshore Strip', type: 'airport', x: -7200, z: -4050, elev: 30, half: 500 }
 );
-for (const a of AIRPORTS) a.top = a.elev + 0.1;
+for (const a of AIRPORTS) { a.top = a.elev + 0.1; a.cls = a.half >= 1000 ? 3 : a.half >= 600 ? 2 : 1; a.w = a.cls === 3 ? 60 : a.cls === 2 ? 46 : 34; }
 const TOWNS = [];
+const CITYSITES = [];
 const SITES = [];
 const ENDS = [];
 for (const a of AIRPORTS) {
-  ENDS.push({ ap: a, name: '36', dirZ: -1, thrZ: a.z + a.half, aimZ: a.z + a.half - 150, papiX: -1 });
-  ENDS.push({ ap: a, name: '18', dirZ: 1, thrZ: a.z - a.half, aimZ: a.z - a.half + 150, papiX: 1 });
+  ENDS.push({ ap: a, name: '36', dirZ: -1, thrZ: a.z + a.half, aimZ: a.z + a.half - Math.min(330, 110 + a.half * 0.14), papiX: -1 });
+  ENDS.push({ ap: a, name: '18', dirZ: 1, thrZ: a.z - a.half, aimZ: a.z - a.half + Math.min(330, 110 + a.half * 0.14), papiX: 1 });
 }
 const GEAR = 1.12;
 
@@ -593,17 +606,31 @@ function terrainHeight(x, z) {
   if (c > 0 && h > -5) h += (-5 - h) * c;
   let bd = 1e9, ba = AIRPORTS[0];
   for (const a of AIRPORTS) { const d = Math.hypot(x - a.x, z - a.z); if (d < bd) { bd = d; ba = a; } }
-  let r = lerp(ba.elev, h, smooth(450, 1150, bd));
+  const fr = Math.max(450, ba.half + 200); let r = lerp(ba.elev, h, smooth(fr, fr + 750, bd));
   for (const t of TOWNS) { const d = Math.hypot(x - t.x, z - t.z); if (d < 430) r = lerp(t.elev, r, smooth(190, 430, d)); }
+  for (const t of CITYSITES) { const d = Math.hypot(x - t.x, z - t.z); if (d < 700) r = lerp(t.elev, r, smooth(340, 700, d)); }
   return r;
 }
+function retouchTerrain() {
+  if (!TGEO) return;
+  const pos = TGEO.attributes.position, col = TGEO.attributes.color; let n = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i); let near = false;
+    for (const t of TOWNS) if (Math.abs(x - t.x) < 440 && Math.abs(z - t.z) < 440) { near = true; break; }
+    if (!near) for (const t of CITYSITES) if (Math.abs(x - t.x) < 710 && Math.abs(z - t.z) < 710) { near = true; break; }
+    if (!near) continue;
+    const h = terrainHeight(x, z); if (Math.abs(h - pos.getY(i)) < 0.01) continue;
+    pos.setY(i, h); const c = terrainColor(x, z, h); col.setXYZ(i, c[0], c[1], c[2]); n++;
+  }
+  if (n) { pos.needsUpdate = true; col.needsUpdate = true; TGEO.computeVertexNormals(); }
+}
 function runwayAt(x, z) {
-  for (const a of AIRPORTS) if (Math.abs(x - a.x) < 22 && Math.abs(z - a.z) < a.half) return a;
+  for (const a of AIRPORTS) if (Math.abs(x - a.x) < a.w / 2 + 2 && Math.abs(z - a.z) < a.half) return a;
   return null;
 }
 function onRunway(x, z) { return !!runwayAt(x, z); }
 function groundAt(x, z) { const r = runwayAt(x, z); return r ? r.top : Math.max(terrainHeight(x, z), 0); }
-function nearAirportDist(x, z) { let m = 1e9; for (const a of AIRPORTS) m = Math.min(m, Math.hypot(x - a.x, z - a.z)); return m; }
+function nearAirportDist(x, z) { let m = 1e9; for (const a of AIRPORTS) m = Math.min(m, Math.max(0, Math.hypot(x - a.x, z - a.z) - a.half * 0.85)); return m; }
 function slopeAt(x, z) {
   const e = 6;
   const hx = (terrainHeight(x + e, z) - terrainHeight(x - e, z)) / (2 * e);
@@ -674,8 +701,9 @@ function terrainColor(x, z, h) {
   const k = 0.88 + 0.24 * r;
   return [c[0] * k, c[1] * k, c[2] * k];
 }
+let TGEO = null;
 {
-  const seg = LOWGFX ? 220 : BIG ? 520 : 280;
+  const seg = LOWGFX ? 220 : BIG ? 640 : 280;
   const geo = new T.PlaneGeometry(WORLD, WORLD, seg, seg);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
@@ -689,6 +717,7 @@ function terrainColor(x, z, h) {
   }
   geo.setAttribute('color', new T.BufferAttribute(col, 3));
   geo.computeVertexNormals();
+  TGEO = geo;
   scene.add(new T.Mesh(geo, new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 0, specular: 0x000000 })));
 
   const water = new T.Mesh(
@@ -710,25 +739,72 @@ const PARKED = [];
   const roof = new T.MeshLambertMaterial({ color: 0xb4452f });
   const glassM = new T.MeshPhongMaterial({ color: 0x7fc4e8, shininess: 90 });
   const box = (w, h, d, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
+  const po = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, taxiMat = new T.MeshLambertMaterial(Object.assign({ color: 0x4a4d53 }, po)), apronMat = new T.MeshLambertMaterial(Object.assign({ color: 0x6a6d72 }, po)), yellow = new T.MeshBasicMaterial({ color: 0xe8c32a });
+  const metalM = new T.MeshLambertMaterial({ color: 0xaeb6bf }), blueM = new T.MeshLambertMaterial({ color: 0x2f5f8f }), hgM = new T.MeshLambertMaterial({ color: 0x9aa3ad });
   for (const a of AIRPORTS) {
-    box(40, 0.25, a.half * 2, runwayMat, a.x, a.top - 0.125, a.z);
-    for (let z = a.z + a.half - 35; z > a.z - a.half + 25; z -= 40) box(1.2, 0.04, 18, white, a.x, a.top + 0.02, z);
-    for (const sx of [-17, 17]) box(0.6, 0.04, a.half * 2 - 20, white, a.x + sx, a.top + 0.02, a.z);
-    for (let i = -3; i <= 3; i++) {
-      if (!i) continue;
-      for (const zz of [a.z + a.half - 15, a.z - a.half + 15]) box(1.4, 0.04, 14, white, a.x + i * 4.2, a.top + 0.02, zz);
+    const W = a.w, c = a.cls, H = a.half, RX = a.x, e0 = a.elev;
+    box(W, 0.25, H * 2, runwayMat, RX, a.top - 0.125, a.z);
+    /* centre line, edge lines, thresholds, aiming points and touchdown zones */
+    for (let z = a.z + H - 40; z > a.z - H + 30; z -= 42) box(1.2, 0.04, 20, white, RX, a.top + 0.02, z);
+    for (const sx of [-1, 1]) box(0.7, 0.04, H * 2 - 8, white, RX + sx * (W / 2 - 1.8), a.top + 0.02, a.z);
+    const nb = Math.floor(W / 4.6);
+    for (let i = -nb / 2 + 0.5; i < nb / 2; i++) { if (Math.abs(i) < 0.6) continue; for (const zz of [a.z + H - 16, a.z - H + 16]) box(1.7, 0.04, 28 + c * 4, white, RX + i * 3.8 * (W / 40), a.top + 0.02, zz); }
+    if (c >= 2) {
+      for (const dz of [1, -1]) {
+        const base = a.z + dz * H;
+        for (const sx of [-1, 1]) box(7, 0.04, 40, white, RX + sx * W * 0.2, a.top + 0.02, base - dz * (c === 3 ? 340 : 280));
+        for (let k = 0; k < (c === 3 ? 4 : 2); k++) for (const sx of [-1, 1]) for (const q of [0, 1, 2].slice(0, c === 3 ? 3 : 2)) box(1.7, 0.04, 22, white, RX + sx * (W * 0.12 + q * 2.6 + (c === 3 ? 6 : 8)), a.top + 0.02, base - dz * (450 + k * 150));
+      }
     }
-    const tz = a.z + a.half - 115;
-    box(7, 22, 7, wall, a.x + 58, a.elev + 11, tz);
-    box(11, 4, 11, glassM, a.x + 58, a.elev + 24, tz);
-    box(12.5, 0.8, 12.5, roof, a.x + 58, a.elev + 26.4, tz);
-    COLLIDERS.push({ x: a.x + 58, z: tz, r: 8, top: a.elev + 28 });
-    for (let i = 0; i < 3; i++) {
-      const hz = a.z + a.half - 195 - i * 40;
-      box(30, 10, 24, wall, a.x + 75, a.elev + 5, hz);
-      box(32, 1.2, 26, roof, a.x + 75, a.elev + 10.6, hz);
-      COLLIDERS.push({ x: a.x + 75, z: hz, r: 19, top: a.elev + 12 });
+    /* parallel taxiway, connectors and apron on the east side */
+    const tw = c === 3 ? 24 : c === 2 ? 19 : 14, dx = W / 2 + (c === 3 ? 125 : c === 2 ? 95 : 70), tx = RX + dx;
+    const t0 = a.z - H + 30, t1 = a.z + H - 30, tl = t1 - t0;
+    box(tw, 0.22, tl, taxiMat, tx, a.top - 0.12, (t0 + t1) / 2);
+    for (let z = t1 - 10; z > t0 + 10; z -= 30) box(0.5, 0.04, 14, yellow, tx, a.top + 0.02, z);
+    const conn = [t0 + 25, t1 - 25]; const nc = c === 3 ? 3 : c === 2 ? 2 : 0; for (let k = 1; k <= nc; k++) conn.push(t0 + tl * k / (nc + 1));
+    for (const cz of conn) { box(dx - W / 2 + 4, 0.22, tw * 0.8, taxiMat, RX + W / 2 + (dx - W / 2) / 2 - 2, a.top - 0.12, cz); box(dx - W / 2, 0.04, 0.5, yellow, RX + W / 2 + (dx - W / 2) / 2, a.top + 0.02, cz); }
+    const apW = c === 3 ? 330 : c === 2 ? 190 : 90, apL = c === 3 ? 520 : c === 2 ? 240 : 120, apx = tx + tw / 2 + apW / 2 + 4, apz = a.z + H * (c === 1 ? 0.3 : 0.25);
+    box(apW, 0.2, apL, apronMat, apx, a.top - 0.12, apz);
+    box(tw * 0.8, 0.22, tw * 1.2, taxiMat, tx + tw / 2 + 2, a.top - 0.12, apz);
+    for (let k = 0; k < (c === 3 ? 8 : c === 2 ? 4 : 0); k++) box(0.5, 0.04, 40, yellow, apx - apW * 0.15, a.top + 0.02, apz - apL / 2 + 40 + k * (apL - 80) / Math.max(1, (c === 3 ? 7 : 3)));
+    /* terminal */
+    const tmx = apx + apW / 2 + (c === 3 ? 26 : c === 2 ? 16 : 10), tmL = c === 3 ? 260 : c === 2 ? 110 : 38, tmW = c === 3 ? 40 : c === 2 ? 26 : 16, tmH = c === 3 ? 16 : c === 2 ? 11 : 7;
+    box(tmW, tmH, tmL, wall, tmx, e0 + tmH / 2, apz);
+    box(tmW + 2, 1.2, tmL + 2, roof, tmx, e0 + tmH + 0.6, apz);
+    box(0.5, tmH * 0.5, tmL * 0.96, glassM, tmx - tmW / 2 - 0.3, e0 + tmH * 0.55, apz);
+    const ncol = Math.ceil(tmL / 45); for (let k = 0; k < ncol; k++) COLLIDERS.push({ x: tmx, z: apz - tmL / 2 + (k + 0.5) * tmL / ncol, r: tmW * 0.62 + tmL / ncol / 2 * 0.3, top: e0 + tmH + 2 });
+    if (c >= 2) for (let k = 0; k < (c === 3 ? 5 : 2); k++) { const jz = apz - tmL * 0.32 + k * tmL * 0.16; box(3.4, 3.4, apW * 0.46, metalM, tmx - tmW / 2 - apW * 0.23 - 0.6, e0 + 5.2, jz); box(5, 4.6, 5, metalM, tmx - tmW / 2 - apW * 0.46 - 1, e0 + 5, jz); }
+    /* airliners parked at the gates (decor) */
+    if (c >= 2) {
+      const lw = new T.MeshLambertMaterial({ color: 0xf0f2f5 }), lt = new T.MeshLambertMaterial({ color: [0xd33a2c, 0x2c6bd3, 0x2fa05a][(a.x | 0) % 3 < 0 ? 0 : Math.abs(Math.round(a.x)) % 3] });
+      for (let k = 0; k < (c === 3 ? 4 : 1); k++) {
+        const gz = apz - tmL * 0.32 + (c === 3 ? (k + 1) * tmL * 0.16 : tmL * 0.16), gx = tmx - tmW / 2 - apW * 0.46 - 12, g2 = new T.Group();
+        const fu = new T.Mesh(new T.CylinderGeometry(2.8, 2.8, 42, 12), lw); fu.rotation.x = Math.PI / 2; g2.add(fu);
+        const ns = new T.Mesh(new T.SphereGeometry(2.8, 12, 8), lw); ns.scale.z = 1.5; ns.position.z = -21; g2.add(ns);
+        const wg = new T.Mesh(new T.BoxGeometry(44, 0.6, 8), lw); wg.position.set(0, -0.9, 2); g2.add(wg);
+        const fn = new T.Mesh(new T.BoxGeometry(0.6, 9, 7), lt); fn.position.set(0, 6.5, 19); g2.add(fn);
+        const tp = new T.Mesh(new T.BoxGeometry(15, 0.4, 4), lw); tp.position.set(0, 1, 20); g2.add(tp);
+        g2.position.set(gx, e0 + 4.4, gz); g2.rotation.y = Math.PI / 2; scene.add(g2);
+        COLLIDERS.push({ x: gx, z: gz, r: 14, top: e0 + 10 });
+      }
     }
+    /* control tower */
+    const tzz = a.z + H - (c === 3 ? 300 : c === 2 ? 180 : 115), tpx = tx - tw / 2 - (c === 3 ? 40 : 24), th = c === 3 ? 46 : c === 2 ? 30 : 17;
+    box(c === 3 ? 9 : 7, th, c === 3 ? 9 : 7, wall, tpx, e0 + th / 2, tzz);
+    box(c === 3 ? 19 : 12, c === 3 ? 6 : 4, c === 3 ? 19 : 12, glassM, tpx, e0 + th + 2, tzz);
+    box(c === 3 ? 21 : 13.5, 0.9, c === 3 ? 21 : 13.5, roof, tpx, e0 + th + 4.4, tzz);
+    box(0.4, 7, 0.4, metalM, tpx, e0 + th + 8, tzz);
+    COLLIDERS.push({ x: tpx, z: tzz, r: c === 3 ? 12 : 8, top: e0 + th + 8 });
+    /* hangars and fuel farm */
+    const nh = c === 3 ? 5 : c === 2 ? 3 : 2, hx = apx - apW / 2 - (c === 1 ? 20 : 30);
+    for (let i = 0; i < nh; i++) {
+      const hz = apz - apL / 2 - (c === 1 ? 26 : 46) - i * (c === 3 ? 82 : c === 2 ? 60 : 40), hw = c === 3 ? 70 : c === 2 ? 44 : 30, hl = c === 3 ? 64 : c === 2 ? 40 : 26, hh = c === 3 ? 20 : c === 2 ? 14 : 10;
+      box(hw, hh, hl, i % 2 ? wall : hgM, hx, e0 + hh / 2, hz); box(hw + 2, 1.2, hl + 2, roof, hx, e0 + hh + 0.6, hz); box(hw * 0.7, hh * 0.72, 0.5, blueM, hx - hw / 2 - 0.4 + hw * 0.0, e0 + hh * 0.38, hz + hl / 2 + 0.3);
+      COLLIDERS.push({ x: hx, z: hz, r: Math.max(hw, hl) * 0.55, top: e0 + hh + 2 });
+    }
+    for (let k = 0; k < (c === 3 ? 6 : c === 2 ? 3 : 1); k++) { const fx = tmx + 40 + (k % 3) * 20, fz = apz + 140 + Math.floor(k / 3) * 22 + (c === 1 ? -200 : 0), o = new T.Mesh(new T.CylinderGeometry(7, 7, 9, 16), new T.MeshLambertMaterial({ color: 0xdfe3e6 })); o.position.set(fx, e0 + 4.5, fz); scene.add(o); COLLIDERS.push({ x: fx, z: fz, r: 8, top: e0 + 10 }); }
+    /* radar dome */
+    if (c >= 2) { const dm = new T.Mesh(new T.SphereGeometry(7, 14, 10, 0, TAU, 0, Math.PI / 2), wall); dm.position.set(tpx - 30, e0 + 12, tzz - 60); scene.add(dm); box(3, 12, 3, metalM, tpx - 30, e0 + 6, tzz - 60); }
     const pole = box(0.5, 9, 0.5, wall, a.x - 45, a.elev + 4.5, a.z + a.half - 60);
     const sock = new T.Mesh(new T.ConeGeometry(0.9, 4.5, 8).rotateZ(-Math.PI / 2), new T.MeshLambertMaterial({ color: 0xff7a1a }));
     sock.position.set(a.x - 43, a.elev + 8.8, a.z + a.half - 60); scene.add(sock);
@@ -742,7 +818,7 @@ const PARKED = [];
   const baseM = new T.MeshLambertMaterial({ color: 0x2a2d33 });
   for (const e of ENDS) {
     const a = e.ap;
-    const nm = new T.Mesh(new T.PlaneGeometry(13, 13), new T.MeshBasicMaterial({ map: numTex(e.name), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    const nm = new T.Mesh(new T.PlaneGeometry(10 + a.cls * 4, 10 + a.cls * 4), new T.MeshBasicMaterial({ map: numTex(e.name), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     nm.rotation.order = 'YXZ'; nm.rotation.set(-Math.PI / 2, e.dirZ < 0 ? 0 : Math.PI, 0);
     nm.position.set(a.x, a.top + 0.05, e.thrZ + e.dirZ * 55);
     scene.add(nm);
@@ -760,9 +836,9 @@ const PARKED = [];
 /* towns, roads and landmarks */
 function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m, Math.hypot(x - t.x, z - t.z)); return m; }
 {
-  const TOWN_NAMES = ['Port Marlow', 'Eastbrook', 'Cedar Bay', 'Stonefield', 'Greywater', 'Larkhill'].concat(MORE ? ['Harrow Cross', 'Millstone', 'Ashford Quay', 'Northgate', 'Kingsmere', 'Duskhaven', 'Brightwater', 'Copperfield', 'Ravenscar', 'Westwick', 'Oakridge', 'Silvermoor', 'Tidewater', 'Emberly', 'Frostholm', 'Marigold'] : []);
+  const TOWN_NAMES = ['Port Marlow', 'Eastbrook', 'Cedar Bay', 'Stonefield', 'Greywater', 'Larkhill'].concat(MORE ? ['Harrow Cross', 'Millstone', 'Ashford Quay', 'Northgate', 'Kingsmere', 'Duskhaven', 'Brightwater', 'Copperfield', 'Ravenscar', 'Westwick', 'Oakridge', 'Silvermoor', 'Tidewater', 'Emberly', 'Frostholm', 'Marigold', 'Wyndham', 'Corvale', 'Sandmere', 'Pinecrest', 'Lakeshore', 'Bellhaven', 'Thornbury', 'Gladewick', 'Harlow Ridge', 'Saltcombe', 'Redfern', 'Mistral Bay', 'Ironbridge', 'Dovedale', 'Stonehaven', 'Windermoor'] : []);
   const TOWN_GAP = MORE ? 900 : 1100;
-  for (let i = 0; i < (MORE ? 9000 : 900) && TOWNS.length < TOWN_NAMES.length; i++) {
+  for (let i = 0; i < (MORE ? 20000 : 900) && TOWNS.length < TOWN_NAMES.length; i++) {
     const x = (hash(i, 77) - 0.5) * 5600 * SP, z = (hash(i, 191) - 0.5) * 5600 * SP;
     const h = terrainHeight(x, z);
     if (h < 10 || h > 60 || nearAirportDist(x, z) < 900) continue;
@@ -772,6 +848,7 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
     if (!ok) continue;
     TOWNS.push({ name: TOWN_NAMES[TOWNS.length], type: 'town', x, z, elev: h });
   }
+  retouchTerrain();
 
   const HCAP = MORE ? 5000 : 900;
   const bGeo = new T.BoxGeometry(1, 1, 1); bGeo.translate(0, 0.5, 0);
@@ -844,11 +921,10 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
     addRoad(line(t.x, t.z - 190, t.x, t.z + 190, 14), 9);
     let best = AIRPORTS[0], bd = 1e9;
     for (const a of AIRPORTS) { const d = Math.hypot(a.x - t.x, a.z - t.z); if (d < bd) { bd = d; best = a; } }
-    addRoad(line(t.x, t.z, best.x + 30, best.z + best.half - 140, 16), 8);
   }
   for (let i = 0; i + 1 < TOWNS.length; i++) {
     const a = TOWNS[i], b = TOWNS[i + 1];
-    if (Math.hypot(a.x - b.x, a.z - b.z) < 2800 * SP) addRoad(line(a.x, a.z, b.x, b.z, 16), 8);
+    if (!BIG && Math.hypot(a.x - b.x, a.z - b.z) < 2800 * SP) addRoad(line(a.x, a.z, b.x, b.z, 16), 8);
   }
 
   /* landmarks */
@@ -1017,13 +1093,14 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
 
     /* airports: edge lights, fuel tanks and parked aircraft */
     const lightM = new T.MeshBasicMaterial({ color: 0xfff1b8 });
-    const lights = new T.InstancedMesh(new T.BoxGeometry(0.7, 0.6, 0.7), lightM, 400); let ln = 0;
+    const lights = new T.InstancedMesh(new T.BoxGeometry(0.7, 0.6, 0.7), lightM, 4200); let ln = 0;
     AIRPORTS.forEach((a, ai) => {
-      for (let z = a.z - a.half + 12; z <= a.z + a.half - 10 && ln < 398; z += 30) for (const sx of [-22.5, 22.5]) {
-        o3.position.set(a.x + sx, a.top + 0.3, z); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); lights.setMatrixAt(ln++, o3.matrix);
+      for (let z = a.z - a.half + 12; z <= a.z + a.half - 10 && ln < 4100; z += 30) for (const sx of [-1, 1]) {
+        o3.position.set(a.x + sx * (a.w / 2 + 2.5), a.top + 0.3, z); o3.rotation.set(0, 0, 0); o3.scale.set(1, 1, 1); o3.updateMatrix(); lights.setMatrixAt(ln++, o3.matrix);
       }
-      const tz = a.z + a.half - 95;
-      for (let k = 0; k < 2; k++) { cn(4.2, 4.2, 6.5, mat(0xd8dde2), a.x + 112 + k * 11, a.elev + 3.3, tz, 16); COLLIDERS.push({ x: a.x + 112 + k * 11, z: tz, r: 5, top: a.elev + 7 }); }
+      if (a.cls >= 2) for (const dz of [1, -1]) for (let k = 1; k <= 16; k++) for (let q = -2; q <= 2; q++) {
+        const lz = a.z + dz * (a.half + k * 60), lx = a.x + q * (k % 5 === 0 ? 3.5 : 1.6); o3.position.set(lx, a.top + 0.3 + k * 0.05, lz); o3.scale.set(1, 1, 1); o3.updateMatrix(); lights.setMatrixAt(ln++, o3.matrix);
+      }
       bx(30, 0.2, 60, dark, a.x - 82, a.elev + 0.1, a.z + a.half - 170);
       const pc = [0xe84b3c, 0x2f6fb5, 0xf0c33c];
       for (let k = 0; k < 3; k++) {
@@ -1036,7 +1113,7 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
         const dcol = { x: px, z: pz, r: 6, top: a.elev + 3.5 }; COLLIDERS.push(dcol); PARKED.push({ g, col: dcol });
       }
     });
-    lights.count = ln; lights.instanceMatrix.needsUpdate = true; scene.add(lights);
+    lights.count = ln; console.log && 0; lights.instanceMatrix.needsUpdate = true; scene.add(lights);
 
     /* ===== big world extras: cities, stadiums, castles, oil rigs, ships, balloons and more ===== */
     if (BIG) {
@@ -1069,18 +1146,19 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
 
       /* metropolises with a skyline, roads, stadium and ferris wheel */
       const towerGeo = new T.BoxGeometry(1, 1, 1); towerGeo.translate(0, 0.5, 0);
-      const CITY_NAMES = ['Crown City', 'Bayport', 'Highcastle'];
-      const towers = new T.InstancedMesh(towerGeo, mat(0xffffff), 520); let tn = 0;
+      const CITYPOS = [];
+      const CITY_NAMES = ['Crown City', 'Bayport', 'Highcastle', 'Sunhaven', 'Grand Meridian', 'Ironport', 'Newcastle Bay'];
+      const towers = new T.InstancedMesh(towerGeo, mat(0xffffff), 1500); let tn = 0;
       const tcol = new T.Color();
-      for (let c = 0; c < 3; c++) {
-        const sp = spot(9000, 40 + c, 60 + c, (x, z, h) => h > 7 && h < 45 && flat(x, z, 300, 14) && flat(x, z, 560, 30) && awayFromAll(x, z, 900, 1300) && clear(x, z, 450) && terrainHeight(x + 560, z) > 2 && terrainHeight(x - 560, z) > 2 && terrainHeight(x, z + 560) > 2 && terrainHeight(x, z - 560) > 2);
+      for (let c = 0; c < 7; c++) {
+        const sp = spot(40000, 40 + c, 60 + c, (x, z, h) => h > 6 && h < 70 && Math.max(Math.abs(x), Math.abs(z)) < HALF - 1900 && CITYPOS.every((q) => Math.hypot(q[0] - x, q[1] - z) > 3300) && flat(x, z, 300, 30) && flat(x, z, 600, 70) && awayFromAll(x, z, 900, 1300) && clear(x, z, 450) && terrainHeight(x + 560, z) > 2 && terrainHeight(x - 560, z) > 2 && terrainHeight(x, z + 560) > 2 && terrainHeight(x, z - 560) > 2);
         if (!sp) continue;
-        const [cx, cz, ch] = sp;
+        const [cx, cz, ch] = sp; CITYPOS.push([cx, cz]); CITYSITES.push({ x: cx, z: cz, elev: ch }); retouchTerrain();
         SITES.push({ x: cx, z: cz, r: 480 }); BUILDINGS.push([cx, cz]);
         LANDMARKS.push({ name: CITY_NAMES[c], type: 'town', icon: 'dot', x: cx, z: cz });
         /* flatten check is soft: towers sit on local ground */
         for (let gx = -6; gx <= 6; gx++) for (let gz = -6; gz <= 6; gz++) {
-          if (tn >= 515 - 80) break;
+          if (tn >= 1500 - 80) break;
           const r1 = rnd(gx + c * 31, gz + 9), r2 = rnd(gz + c * 17, gx + 4), r3 = rnd(gx * 3 + gz + c * 5, 77);
           const x = cx + gx * 36 + (r1 - 0.5) * 6, z = cz + gz * 36 + (r2 - 0.5) * 6, d = Math.hypot(x - cx, z - cz);
           if (d > 240 || gx % 3 === 0 || gz % 3 === 0 && r3 < 0.5) continue;
@@ -1321,7 +1399,9 @@ const PLANES = {
   haul: { name: 'Bush Hauler', desc: 'Twin turboprop workhorse. Short take-offs, heavy handling.', sf: 0.8, vs0: 32, effV: 45, pitch: 0.6, roll: 1.2, yaw: 0.4, thr: 22, thrK: 0.07, kd: 0.0009, vt: 68, burn: 1.5, call: 'Hauler 4' },
   jet: { name: 'Falcon Jet', desc: 'Very fast and powerful. Unforgiving at low speed.', sf: 2.2, sq: 2.6, vs0: 46, effV: 70, pitch: 0.8, roll: 2.4, yaw: 0.35, thr: 24, thrK: 0.035, kd: 0.0005, vt: 115, burn: 2.2, call: 'Falcon 1' }
 };
-const PLANE_KEYS = BIG ? ['sky', 'acro', 'haul', 'jet'] : ['sky'];
+PLANES.cub = { name: 'Bush Cub', desc: 'Tiny STOL plane. Slow, light and lands almost anywhere.', sf: 0.9, vs0: 21, effV: 30, pitch: 1.1, roll: 2.0, yaw: 0.7, thr: 11, thrK: 0.09, kd: 0.0008, vt: 44, burn: 0.6, call: 'Cub 3' };
+PLANES.liner = { name: 'Skyliner 100', desc: 'Regional airliner. Heavy, fast and smooth. Needs a long runway.', sf: 1.5, sq: 1.8, vs0: 55, effV: 85, pitch: 0.45, roll: 0.8, yaw: 0.25, thr: 30, thrK: 0.032, kd: 0.00045, vt: 118, burn: 3, call: 'Skyliner 100', cd: 2.0, cp: [0, 1.75, -8.8] };
+const PLANE_KEYS = BIG ? ['sky', 'cub', 'acro', 'haul', 'jet', 'liner'] : ['sky'];
 let PL = PLANES.sky;
 const plane = new T.Group();
 let prop, gearGroup, flapPivots;
@@ -1374,6 +1454,31 @@ function buildPlane(type) {
     wheels([[-1.1, -0.5, -0.6, 0.9], [1.1, -0.5, -0.6, 0.9], [0, -0.5, -3.1, 0.8]], 0.3);
     flaps(5.4, -0.2, 4.4, wht);
     prop = mkProp(-3.4, 0.55, -3.1, 1.5); mkProp(3.4, 0.55, -3.1, 1.5);
+  } else if (type === 'cub') {
+    const ylw = M(0xf2cf3a), wht = M(0xf4f1e8);
+    add(new T.BoxGeometry(0.9, 1.0, 4.4), ylw, 0, 0, 0.4);
+    add(new T.BoxGeometry(0.8, 0.8, 1.0), ylw, 0, -0.02, -2.0);
+    add(new T.CylinderGeometry(0.46, 0.46, 0.4, 12).rotateX(Math.PI / 2), dark, 0, -0.02, -2.6);
+    add(new T.BoxGeometry(0.82, 0.5, 1.5), glass, 0, 0.55, -0.6);
+    add(new T.BoxGeometry(10.8, 0.12, 1.7), wht, 0, 1.05, -0.6);
+    for (const sx of [-1, 1]) { add(new T.BoxGeometry(0.07, 1.0, 0.07), dark, sx * 0.55, 0.52, -0.9); add(new T.BoxGeometry(0.07, 1.1, 0.07), dark, sx * 2.3, 0.45, -0.6); add(new T.BoxGeometry(0.5, 0.13, 1.7), ylw, sx * 5.2, 1.05, -0.6); }
+    add(new T.BoxGeometry(3.0, 0.08, 0.9), wht, 0, 0.15, 2.6); add(new T.BoxGeometry(0.08, 1.2, 1.0), ylw, 0, 0.75, 2.65);
+    wheels([[-0.85, -0.4, -0.7, 0], [0.85, -0.4, -0.7, 0], [0, -0.3, 2.4, 0]], 0.3);
+    flaps(2.6, -0.4, 2.4, wht);
+    prop = mkProp(0, 0, -2.85, 1.2);
+  } else if (type === 'liner') {
+    const wht = M(0xf1f3f6, 40), nav = M(0x2f5f9f), gry = M(0x8a94a3);
+    add(new T.CylinderGeometry(1.35, 1.35, 19, 16).rotateX(Math.PI / 2), wht, 0, 0.6, 0.5);
+    add(new T.SphereGeometry(1.35, 14, 10), wht, 0, 0.6, -9.0).scale.set(1, 1, 1.7);
+    add(new T.CylinderGeometry(0.5, 1.35, 6, 16).rotateX(Math.PI / 2), wht, 0, 0.8, 13.0);
+    add(new T.BoxGeometry(2.78, 0.22, 13), nav, 0, 0.85, -0.5);
+    add(new T.BoxGeometry(1.9, 0.4, 0.9), glass, 0, 1.25, -9.5);
+    add(new T.BoxGeometry(23, 0.25, 3.8), wht, 0, 0.1, 1.6);
+    for (const sx of [-1, 1]) { add(new T.BoxGeometry(5.5, 0.22, 2.4), nav, sx * 12.2, 0.1, 2.3); add(new T.CylinderGeometry(0.62, 0.62, 3.2, 14).rotateX(Math.PI / 2), gry, sx * 5.2, -0.3, 0.4); }
+    add(new T.BoxGeometry(0.3, 4.6, 3.6), nav, 0, 3.4, 12.6); add(new T.BoxGeometry(8.6, 0.2, 2.2), wht, 0, 1.0, 13.2);
+    wheels([[-1.8, -0.4, 1.6, 0], [1.8, -0.4, 1.6, 0], [0, -0.4, -6.5, 0]], 0.4);
+    flaps(6, 2.6, 8, wht);
+    prop = new T.Group(); plane.add(prop);
   } else if (type === 'jet') {
     const sil = M(0xdfe5ea, 60), nav = M(0x1d3557), oj = M(0xe8702a);
     add(new T.CylinderGeometry(0.55, 0.5, 7.4, 14).rotateX(Math.PI / 2), sil, 0, 0, 0.4);
@@ -1574,14 +1679,14 @@ function initAudio() {
 function updateAudio() {
   if (!actx || !eng) return;
   const active = S.state === 'playing';
-  const pp = S.pm === 'plane';
+  const pp = S.pm === 'plane' || S.pm === 'veh';
   const t = actx.currentTime, th = pp ? S.throttle : 0, sp = pp ? S.speed : (S.pm === 'chute' ? Math.hypot(S.speed, S.vy) * 1.6 : 0);
-  const base = (48 + th * 52 + sp * 0.18) * (PL.sf || 1);
+  const base = S.pm === 'veh' ? 38 + th * 26 + sp * 1.5 : (48 + th * 52 + sp * 0.18) * (PL.sf || 1);
   eng.o1.frequency.setTargetAtTime(base, t, 0.08);
   eng.o2.frequency.setTargetAtTime(base * 0.5, t, 0.08);
   eng.f.frequency.setTargetAtTime((260 + th * 900) * (PL.sq || 1), t, 0.1);
-  eng.g.gain.setTargetAtTime(!pp && active ? 0 : active ? 0.07 + th * 0.09 : S.state === 'menu' ? 0.025 : 0, t, 0.1);
-  wnd.wg.gain.setTargetAtTime(active ? clamp(sp / 110, 0, 1) * 0.22 : 0, t, 0.15);
+  eng.g.gain.setTargetAtTime(!pp && active ? 0 : active ? (S.pm === 'veh' ? 0.05 + th * 0.07 : 0.07 + th * 0.09) : S.state === 'menu' ? 0.025 : 0, t, 0.1);
+  wnd.wg.gain.setTargetAtTime(active ? clamp(sp / (S.pm === 'veh' ? 90 : 110), 0, 1) * (S.pm === 'veh' ? 0.12 : 0.22) : 0, t, 0.15);
   wnd.bp.frequency.setTargetAtTime(400 + sp * 7, t, 0.2);
 }
 function beep(freq, dur, type, vol) {
@@ -1934,7 +2039,7 @@ function placeApproach() {
 }
 
 /* ---------- map ---------- */
-const MAPRES = BIG ? 768 : 512;
+const MAPRES = BIG ? 1024 : 512;
 let worldMap = null;
 const mapBoxes = [];
 let mapRot = 0;
@@ -2436,6 +2541,7 @@ function explodeAt(pos, vel) {
 }
 function exitAction() {
   const s = S;
+  if (s.pm === 'veh') return;
   if (s.state !== 'playing') return;
   if (s.pm === 'plane') {
     if (s.onGround) {
@@ -2598,7 +2704,7 @@ function stepPerson(dt) {
 }
 
 /* ---------- flow ---------- */
-const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), settings: $('setModal'), career: $('career') };
+const screens = { menu: $('menu'), pause: $('pause'), over: $('over'), settings: $('setModal'), career: $('career'), garage: $('garage') };
 function showScreen(name) { for (const k in screens) screens[k].hidden = k !== name; }
 function setRingUI(on) { document.querySelectorAll('[data-rings]').forEach((e) => { e.hidden = !on; }); }
 
@@ -2634,17 +2740,20 @@ function startGame(mode) {
   if (mode === 'land') placeApproach();
   if (mode === 'engine') placeEngineFail();
   if (V2) V2.begin(mode);
+  if (V3) V3.begin(mode);
   setRingUI(mode === 'rings');
-  el.mode.textContent = mode === 'rings' ? 'Ring challenge' : mode === 'land' ? 'Landing practice' : mode === 'engine' ? 'Engine failure' : mode === 'career' ? 'Career · ' + (V2 && V2.CAR.job ? V2.CAR.job.jt.name : '') : 'Free flight';
+  el.mode.textContent = mode === 'rings' ? 'Ring challenge' : mode === 'land' ? 'Landing practice' : mode === 'engine' ? 'Engine failure' : mode === 'drive' ? (V3 && V3.isBoat() ? 'Sailing' : 'Driving') : mode === 'career' ? 'Career · ' + (V2 && V2.CAR.job ? V2.CAR.job.jt.name : '') : 'Free flight';
   el.best.textContent = 'Best ' + S.best;
   el.hud.hidden = false;
   showScreen(null);
   S.state = 'playing';
-  toast(mode === 'engine' ? 'Engine failure! Lower the nose, pick a landing spot' : mode === 'land' ? 'Final approach. Lower gear and flaps, follow the pink needles' : S.touchOn ? 'Slide the throttle up to take off' : 'Hold Shift to open the throttle');
+  toast(mode === 'drive' && V3 ? V3.hint() : mode === 'engine' ? 'Engine failure! Lower the nose, pick a landing spot' : mode === 'land' ? 'Final approach. Lower gear and flaps, follow the pink needles' : S.touchOn ? 'Slide the throttle up to take off' : 'Hold Shift to open the throttle');
 }
 function goMenu() {
   resetFlight();
+  if (el.touch) el.touch.hidden = true;
   if (V2) { V2.begin('menu'); V2.menuText(); }
+  if (V3) V3.begin('menu');
   S.mode = 'rings';
   el.hud.hidden = true;
   S.state = 'menu';
@@ -2713,6 +2822,7 @@ function updateDebris(dt) {
 /* ---------- flight model ---------- */
 function step(dt) {
   const s = S;
+  if (s.pm === 'veh' && V3) return V3.step(dt);
   if (s.pm !== 'plane') return stepPerson(dt);
   const brake = readInput(dt);
   s.prev.copy(s.pos);
@@ -2773,7 +2883,7 @@ function step(dt) {
   const thrust = thr * (PL.thr - s.speed * PL.thrK);
   const kd = PL.kd + s.gear * 0.00035 + s.flaps * 0.00018;
   let acc = thrust - kd * s.speed * s.speed - 8.8 * fwd.y;
-  if (ground) acc -= (1.2 + (brake ? 10 : 0) + (thr < 0.03 ? 2.5 : 0) + (onRunway(s.pos.x, s.pos.z) ? 0 : 3.5));
+  if (ground) acc -= (1.2 + (brake ? 10 * (V2 ? 1 - 0.42 * V2.E.cur.rain : 1) : 0) + (thr < 0.03 ? 2.5 : 0) + (onRunway(s.pos.x, s.pos.z) ? 0 : 3.5));
   s.speed = Math.max(0, s.speed + acc * dt);
   if (s.speed > 1) s.started = true;
 
@@ -2871,6 +2981,9 @@ function updateCamera(dt) {
     camera.up.set(0, 1, 0);
     camera.lookAt(s.pos);
     camera.fov += (58 - camera.fov) * 0.1; camera.updateProjectionMatrix();
+  } else if (s.pm === 'veh' && V3) {
+    V3.cam(dt);
+    return;
   } else if (s.pm !== 'plane') {
     const fx = -Math.sin(s.fy), fz = -Math.cos(s.fy);
     if (s.view === 1 && s.pm === 'foot') {
@@ -2892,12 +3005,12 @@ function updateCamera(dt) {
     s.camSnap = false;
   } else {
     if (s.view === 1) {
-      camera.position.set(0, 0.78, -0.9).applyQuaternion(s.q).add(s.pos);
+      if (PL.cp) camera.position.set(PL.cp[0], PL.cp[1], PL.cp[2]); else camera.position.set(0, 0.78, -0.9); camera.position.applyQuaternion(s.q).add(s.pos);
       camera.quaternion.copy(s.q);
       camera.up.set(0, 1, 0);
       camera.fov += (78 - camera.fov) * 0.15;
     } else {
-      tA.set(0, 3.4, 12.5 + (s.view === 2 ? 11 : 0)).applyQuaternion(s.q).add(s.pos);
+      tA.set(0, 3.4 * (PL.cd || 1), (12.5 + (s.view === 2 ? 11 : 0)) * (PL.cd || 1)).applyQuaternion(s.q).add(s.pos);
       if (s.camSnap) camera.position.copy(tA); else camera.position.lerp(tA, k);
       tU.set(0, 1, 0).applyQuaternion(s.q);
       camera.up.lerp(tU, k).normalize();
@@ -2937,7 +3050,7 @@ function frame(now) {
   const PPos = own ? S.pos : S.ghost ? S.ghost.pos : S.park ? S.park.pos : S.pos;
   plane.position.copy(PPos);
   plane.quaternion.copy(own ? S.q : S.ghost ? S.ghost.q : S.park ? S.park.q : S.q);
-  if (!own && (S.state === 'playing' || S.state === 'paused') && !S.crashed) {
+  if (!own && S.pm !== 'veh' && (S.state === 'playing' || S.state === 'paused') && !S.crashed) {
     const fall = S.pm === 'chute' && !S.cOpen;
     walker.visible = !(S.pm === 'foot' && S.view === 1);
     walker.rotation.order = 'YXZ'; walker.rotation.set(fall ? -1.35 : 0, S.fy, 0);
@@ -2964,6 +3077,8 @@ function frame(now) {
   if (S.state === 'over' && S.mode === 'rings') updateRings(0);
   updateCamera(dt);
   if (V2) V2.post(dt);
+  if (V3) V3.post(dt);
+  if (window.__camHook) window.__camHook(camera);
   updateAudio();
   updateHUD();
   renderer.render(scene, camera);
@@ -2983,6 +3098,7 @@ let fpsAcc = 0, fpsN = 0, lastRender = performance.now();
    Native / big-world builds only. */
 let V2 = null;
 if (BIG) V2 = (function () {
+const DOT = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })();
   const hemi = scene.children.find((o) => o.isHemisphereLight);
   const skyMesh = sky.children[0], disc = sky.children[1];
   const skyCol = skyMesh.geometry.attributes.color, skyPos = skyMesh.geometry.attributes.position;
@@ -2991,7 +3107,7 @@ if (BIG) V2 = (function () {
     clear: { cloud: 0.12, rain: 0, storm: 0, fog: 0 }, cloudy: { cloud: 0.85, rain: 0, storm: 0, fog: 0 },
     rain: { cloud: 0.9, rain: 1, storm: 0, fog: 0 }, storm: { cloud: 1, rain: 1, storm: 1, fog: 0 }, fog: { cloud: 0.4, rain: 0, storm: 0, fog: 1 }
   };
-  const TODH = { day: 13, dusk: 18.3, night: 23.4, dawn: 6.2 };
+  const TODH = { day: 13, dusk: 17.8, night: 23.4, dawn: 6.2 };
   const E = { tod: 9 + Math.random() * 7, cur: Object.assign({}, WXP.clear), tgt: Object.assign({}, WXP.clear), next: 150, force: null, flash: 0, bolt: 6, skyT: 0, dayF: 1, night: 0, shake: 0, bump: 4, bumpT: 0, bumpV: 0, wd: Math.random() * TAU, tw: 0 };
   const arr = (o) => [o.cloud, o.rain, o.storm, o.fog];
 
@@ -3052,7 +3168,7 @@ if (BIG) V2 = (function () {
   }
 
   /* ---- night lights over towns and cities ---- */
-  let nightPts = null;
+  let nightPts = null; const CITY_SET = { 'Crown City': 1, 'Bayport': 1, 'Highcastle': 1, 'Sunhaven': 1, 'Grand Meridian': 1, 'Ironport': 1, 'Newcastle Bay': 1 };
   function buildLights() {
     const pts = [], cols = [];
     const add = (x, z, y, wh) => { pts.push(x, y, z); const k = Math.random(); if (k < 0.2) cols.push(0.8, 0.9, 1); else if (k < 0.55) cols.push(1, 0.82, 0.48); else cols.push(1, 0.62, 0.3); };
@@ -3060,12 +3176,12 @@ if (BIG) V2 = (function () {
       for (let i = 0; i < 70; i++) { const a = Math.random() * TAU, r = 165 * Math.pow(Math.random(), 0.7), x = t.x + Math.cos(a) * r, z = t.z + Math.sin(a) * r; if (terrainHeight(x, z) < 1) continue; add(x, z, terrainHeight(x, z) + 2.4 + Math.random() * 3); }
     }
     for (const L of LANDMARKS) {
-      if (L.name !== 'Crown City' && L.name !== 'Bayport' && L.name !== 'Highcastle') continue;
+      if (!CITY_SET[L.name]) continue;
       const gy = terrainHeight(L.x, L.z);
       for (let i = 0; i < 380; i++) { const a = Math.random() * TAU, r = 250 * Math.sqrt(Math.random()), x = L.x + Math.cos(a) * r, z = L.z + Math.sin(a) * r, hh = (1 - r / 270) * 80 * Math.random() + 3; add(x, z, gy + 2 + hh, 0); }
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); g.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
-    nightPts = new T.Points(g, new T.PointsMaterial({ size: 7, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: true }));
+    nightPts = new T.Points(g, new T.PointsMaterial({ size: 7, map: DOT, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, fog: true }));
     nightPts.frustumCulled = false; scene.add(nightPts);
   }
   buildLights();
@@ -3090,7 +3206,7 @@ if (BIG) V2 = (function () {
       scene.add(g);
       const N = 80, tp3 = new Float32Array(N * 3); for (let k = 0; k < N; k++) tp3[k * 3 + 1] = -99999;
       const tg = new T.BufferGeometry(); tg.setAttribute('position', new T.BufferAttribute(tp3, 3));
-      const trail = new T.Points(tg, new T.PointsMaterial({ color: 0xffffff, size: 26, transparent: true, opacity: 0.38, depthWrite: false, fog: true })); trail.frustumCulled = false; scene.add(trail);
+      const trail = new T.Points(tg, new T.PointsMaterial({ color: 0xffffff, size: 26, map: DOT, transparent: true, opacity: 0.38, depthWrite: false, fog: true })); trail.frustumCulled = false; scene.add(trail);
       const hd = Math.random() * TAU, lim = HALF - 600;
       LINERS.push({ g, strobe, trail, N, ti: 0, tt: 0, hd, alt: 1700 + Math.random() * 1400, v: 105 + Math.random() * 25, x: (Math.random() - 0.5) * 2 * lim, z: (Math.random() - 0.5) * 2 * lim, lim, warn: 0 });
     }
@@ -3145,7 +3261,7 @@ if (BIG) V2 = (function () {
     E.dayF = dayF; E.night = night; E.tw = tw;
     /* lights */
     const flash = E.flash;
-    hemi.intensity = (lerp(0.36, 0.8, dayF) + tw * 0.14) * (1 - 0.3 * cover) + flash * 2.4;
+    hemi.intensity = (lerp(0.4, 0.8, dayF) + tw * 0.3) * (1 - 0.3 * cover) + flash * 2.4;
     hemi.color.setRGB(lerp(0.2, 0.81, dayF), lerp(0.27, 0.89, dayF), lerp(0.45, 1, dayF));
     hemi.groundColor.setRGB(lerp(0.05, 0.42, dayF), lerp(0.06, 0.35, dayF), lerp(0.09, 0.25, dayF));
     if (el > -0.04) { sun.position.copy(sunV).multiplyScalar(2500); sun.intensity = 1.15 * smooth(-0.04, 0.3, el) * (1 - 0.72 * cover); sun.color.setRGB(1, lerp(0.62, 0.94, smooth(0, 0.5, el)), lerp(0.36, 0.82, smooth(0, 0.5, el))); }
@@ -3390,7 +3506,661 @@ if (BIG) V2 = (function () {
   $('wxBtn').addEventListener('click', () => cycle('wx', ['auto', 'clear', 'rain', 'storm', 'fog']));
   window.addEventListener('keydown', (ev) => { if (ev.code === 'KeyK' && (S.state === 'playing' || S.state === 'paused')) document.body.classList.toggle('photo'); });
   applyEnv(true); menuText();
-  return { post, turb, tick, label, begin, endHook, preStart, openBoard, menuText, E, P, CAR, applyEnv, strike, LINERS, thunder, board: () => board };
+  return { rank: () => RANKS[rankIdx()][0], post, turb, tick, label, begin, endHook, preStart, openBoard, menuText, E, P, CAR, applyEnv, strike, LINERS, thunder, board: () => board };
+})();
+
+/* ================= Horizon Flight 3.0 : highways, bridges, traffic ================= */
+let V3 = null;
+if (BIG) V3 = (function () {
+  const GS = 100, GN = Math.round(WORLD / GS), gx2w = (i) => -HALF + (i + 0.5) * GS, w2g = (v) => clamp(Math.floor((v + HALF) / GS), 0, GN - 1);
+  const HG = new Float32Array(GN * GN), BLK = new Uint8Array(GN * GN);
+  for (let j = 0; j < GN; j++) for (let i = 0; i < GN; i++) HG[j * GN + i] = terrainHeight(gx2w(i), gx2w(j));
+  /* access point on the landside of every airport terminal */
+  const access = (a) => {
+    const c = a.cls, W = a.w, dx = W / 2 + (c === 3 ? 125 : c === 2 ? 95 : 70), tw = c === 3 ? 24 : c === 2 ? 19 : 14, apW = c === 3 ? 330 : c === 2 ? 190 : 90, off = c === 3 ? 26 : c === 2 ? 16 : 10, tmW = c === 3 ? 40 : c === 2 ? 26 : 16;
+    return { x: a.x + dx + tw / 2 + apW + 4 + off + tmW / 2 + 38, z: a.z + a.half * (c === 1 ? 0.3 : 0.25) };
+  };
+  for (const a of AIRPORTS) {
+    const ac = access(a);
+    for (let j = w2g(a.z - a.half - 140); j <= w2g(a.z + a.half + 140); j++) for (let i = w2g(a.x - 110); i <= w2g(ac.x - 30); i++) BLK[j * GN + i] = 1;
+  }
+  for (const t of TOWNS) for (let j = w2g(t.z - 70); j <= w2g(t.z + 70); j++) for (let i = w2g(t.x - 70); i <= w2g(t.x + 70); i++) BLK[j * GN + i] = 0;
+
+  /* A* over the grid. Water can be crossed (bridge) at a price. */
+  const heapX = [], DIRS = [[1, 0, 100], [-1, 0, 100], [0, 1, 100], [0, -1, 100], [1, 1, 141], [1, -1, 141], [-1, 1, 141], [-1, -1, 141]];
+  function astar(sx, sz, ex, ez) {
+    const si = w2g(sx), sj = w2g(sz), ei = w2g(ex), ej = w2g(ez), S0 = sj * GN + si, E0 = ej * GN + ei;
+    const g = new Float32Array(GN * GN).fill(1e9), from = new Int32Array(GN * GN).fill(-1), done = new Uint8Array(GN * GN);
+    const heap = [[0, S0]]; g[S0] = 0;
+    const push = (f, n) => { heap.push([f, n]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; const t = heap[p]; heap[p] = heap[i]; heap[i] = t; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { let l = i * 2 + 1, r = l + 1, m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; const t = heap[m]; heap[m] = heap[i]; heap[i] = t; i = m; } } return top; };
+    let guard = 0;
+    while (heap.length && guard++ < 160000) {
+      const [, n] = pop(); if (done[n]) continue; done[n] = 1; if (n === E0) break;
+      const ci = n % GN, cj = (n / GN) | 0, ch = HG[n], cw = ch < 0.6;
+      for (const [di, dj, d] of DIRS) {
+        const ni = ci + di, nj = cj + dj; if (ni < 0 || nj < 0 || ni >= GN || nj >= GN) continue;
+        const m = nj * GN + ni; if (done[m] || BLK[m]) continue;
+        const nh = HG[m], nw = nh < 0.6; let c = d;
+        if (nw || cw) { c = d * 5.5; if (nw && cw) c = d * 4.2; } else { const gr = Math.abs(nh - ch) / d; if (gr > 0.15) continue; c = d * (1 + 24 * Math.max(0, gr - 0.025)); }
+        if (nh > 380) c *= 3;
+        const ng = g[n] + c; if (ng < g[m]) { g[m] = ng; from[m] = n; const hx = (Math.abs(ni - ei) + Math.abs(nj - ej)) * 100; push(ng + Math.hypot(ni - ei, nj - ej) * 100 * 1.02 + 0 * hx, m); }
+      }
+    }
+    if (from[E0] < 0 && S0 !== E0) return null;
+    const out = []; for (let n = E0; n >= 0; n = from[n]) { out.push([gx2w(n % GN), gx2w((n / GN) | 0)]); if (n === S0) break; }
+    return out.reverse();
+  }
+  const chaikin = (p) => { const o = [p[0]]; for (let i = 0; i + 1 < p.length; i++) { const a = p[i], b = p[i + 1]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } o.push(p[p.length - 1]); return o; };
+  function resample(p, step) {
+    const o = [p[0].slice()]; let carry = 0;
+    for (let i = 0; i + 1 < p.length; i++) {
+      let ax = p[i][0], az = p[i][1]; const bx = p[i + 1][0], bz = p[i + 1][1], L = Math.hypot(bx - ax, bz - az);
+      let d = step - carry; if (L < d) { carry += L; continue; }
+      const ux = (bx - ax) / L, uz = (bz - az) / L; let pos = d;
+      while (pos <= L) { o.push([ax + ux * pos, az + uz * pos]); pos += step; }
+      carry = L - (pos - step);
+    }
+    const l = p[p.length - 1]; if (Math.hypot(o[o.length - 1][0] - l[0], o[o.length - 1][1] - l[1]) > 2) o.push(l.slice());
+    return o;
+  }
+
+  /* ---- nodes and edges ---- */
+  const CITYN = { 'Crown City': 1, 'Bayport': 1, 'Highcastle': 1, 'Sunhaven': 1, 'Grand Meridian': 1, 'Ironport': 1, 'Newcastle Bay': 1 };
+  const nodes = [];
+  for (const L of LANDMARKS) if (CITYN[L.name]) nodes.push({ x: L.x, z: L.z, k: 'city', name: L.name, cut: 270 });
+  for (const t of TOWNS) nodes.push({ x: t.x, z: t.z, k: 'town', name: t.name, cut: 195 });
+  for (const a of AIRPORTS) { const ac = access(a); nodes.push({ x: ac.x, z: ac.z, k: 'airport', name: a.name, cut: 0 }); }
+  const edges = [], has = {}, addE = (i, j) => { const k = i < j ? i + '_' + j : j + '_' + i; if (has[k]) return; has[k] = 1; edges.push([i, j]); };
+  { /* minimum spanning tree plus short extra links */
+    const inT = new Array(nodes.length).fill(false), best = new Array(nodes.length).fill(1e12), par = new Array(nodes.length).fill(-1); best[0] = 0;
+    for (let n = 0; n < nodes.length; n++) {
+      let u = -1; for (let i = 0; i < nodes.length; i++) if (!inT[i] && (u < 0 || best[i] < best[u])) u = i;
+      inT[u] = true; if (par[u] >= 0) addE(par[u], u);
+      for (let v = 0; v < nodes.length; v++) if (!inT[v]) { const d = Math.hypot(nodes[u].x - nodes[v].x, nodes[u].z - nodes[v].z); if (d < best[v]) { best[v] = d; par[v] = u; } }
+    }
+    for (let i = 0; i < nodes.length; i++) {
+      const ds = nodes.map((q, j) => [Math.hypot(q.x - nodes[i].x, q.z - nodes[i].z), j]).filter((q) => q[1] !== i).sort((a, b) => a[0] - b[0]);
+      for (let k = 0; k < 2; k++) if (ds[k][0] < 5200 && (nodes[i].k !== 'town' || nodes[ds[k][1]].k !== 'town' || k === 0)) addE(i, ds[k][1]);
+    }
+  }
+
+  /* ---- build geometry ---- */
+  const ROADRUNS = [], BRIDGES = [];
+  const bufs = { road: { p: [], uv: [], i: [] }, skirt: { p: [], i: [] }, deck: { p: [], i: [] }, rail: { p: [], i: [] } };
+  const strip = (B, a, b) => { const n = B.p.length / 3; B.p.push(...a, ...b); return n; };
+  function addRibbon(B, L, R, uvOn, v0) { /* L,R : arrays of [x,y,z] per sample */
+    const base = B.p.length / 3;
+    for (let k = 0; k < L.length; k++) { B.p.push(L[k][0], L[k][1], L[k][2], R[k][0], R[k][1], R[k][2]); if (uvOn) B.uv.push(0, v0[k], 1, v0[k]); if (k) { const q = base + k * 2; B.i.push(q - 2, q - 1, q, q - 1, q + 1, q); } }
+  }
+  const hwy = [];
+  const CUT = (path, d0, d1) => { /* trim the ends */
+    let a = 0, b = path.length - 1;
+    while (a < b && Math.hypot(path[a][0] - path[0][0], path[a][1] - path[0][1]) < d0) a++;
+    while (b > a && Math.hypot(path[b][0] - path[path.length - 1][0], path[b][1] - path[path.length - 1][1]) < d1) b--;
+    return path.slice(a, b + 1);
+  };
+  let ei = 0;
+  for (const [i, j] of edges) {
+    const A = nodes[i], B2 = nodes[j];
+    let pth = astar(A.x, A.z, B2.x, B2.z); if (!pth || pth.length < 4) continue;
+    pth[0] = [A.x, A.z]; pth[pth.length - 1] = [B2.x, B2.z];
+    for (let k = 0; k < 2; k++) pth = chaikin(pth);
+    pth = CUT(resample(pth, 16), A.cut, B2.cut); if (pth.length < 6) continue;
+    const big = A.k !== 'town' && B2.k !== 'town', W = big ? 15 : 10;
+    hwy.push({ pts: pth, W, big, a: A.name, b: B2.name });
+    ei++;
+  }
+  const grid = new Map(), cellKey = (i, j) => i * 4096 + j;
+  const lampPos = [], pierPos = [], pylons = [], cables = [];
+  const COL = [];
+  let totalLen = 0;
+  for (const hw of hwy) {
+    const P = hw.pts, n = P.length, W = hw.W, H = W / 2;
+    const tx = [], tz = [], gy = [], wet = [];
+    for (let k = 0; k < n; k++) {
+      const a = P[Math.max(0, k - 1)], b = P[Math.min(n - 1, k + 1)]; let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; tx.push(dx); tz.push(dz);
+      const x = P[k][0], z = P[k][1], px = -dz * H, pz = dx * H;
+      let m = Math.max(terrainHeight(x, z), terrainHeight(x + px, z + pz), terrainHeight(x - px, z - pz), terrainHeight(x + dx * 12, z + dz * 12), terrainHeight(x - dx * 12, z - dz * 12));
+      gy.push(m); wet.push(terrainHeight(x, z) < 0.7 || (terrainHeight(x + px, z + pz) < 0.3 && terrainHeight(x - px, z - pz) < 0.3));
+    }
+    /* y profile : land follows the ground, water is bridged */
+    const y = gy.map((v) => Math.max(v, 0.2) + 0.35);
+    const runs = []; for (let k = 0; k < n;) { if (wet[k]) { let e = k; while (e + 1 < n && wet[e + 1]) e++; runs.push([Math.max(0, k - 1), Math.min(n - 1, e + 1)]); k = e + 1; } else k++; }
+    for (const [r0, r1] of runs) {
+      const len = (r1 - r0) * 16, clr = clamp(len * 0.06, 3.2, 20), yA = y[r0], yB = y[r1];
+      for (let k = r0; k <= r1; k++) { const t = (k - r0) / Math.max(1, r1 - r0); y[k] = lerp(yA, yB, t) + clr * Math.pow(Math.sin(Math.PI * t), 0.7); }
+      BRIDGES.push({ r0, r1, len, hw, clr });
+    }
+    /* light smoothing of land only, never below the ground */
+    const isBr = new Uint8Array(n); for (const [r0, r1] of runs) for (let k = r0; k <= r1; k++) isBr[k] = 1;
+    for (let pass = 0; pass < 3; pass++) { const c = y.slice(); for (let k = 1; k < n - 1; k++) if (!isBr[k]) y[k] = Math.max(gy[k] + 0.3, (c[k - 1] + c[k] * 2 + c[k + 1]) / 4); }
+    hw.y = y; hw.isBr = isBr;
+    /* ribbons */
+    const Lp = [], Rp = [], Lg = [], Rg = [], v0 = [], Lb = [], Rb = [], Lr = [], Rr = [];
+    let dist = 0;
+    for (let k = 0; k < n; k++) {
+      const x = P[k][0], z = P[k][1], dx = tx[k], dz = tz[k], px = -dz * H, pz = dx * H;
+      if (k) dist += 16; totalLen += 16;
+      Lp.push([x - px, y[k], z - pz]); Rp.push([x + px, y[k], z + pz]); v0.push(dist / 32);
+      const sk = isBr[k] ? 1.5 : 3.6;
+      Lg.push([x - px, y[k] - sk, z - pz]); Rg.push([x + px, y[k] - sk, z + pz]);
+    }
+    /* split into land and bridge parts for materials */
+    let k = 0;
+    while (k < n - 1) {
+      const br = isBr[k] && isBr[k + 1]; let e = k + 1; while (e < n - 1 && (isBr[e] && isBr[e + 1]) === br) e++;
+      const sl = (arr) => arr.slice(k, e + 1);
+      const Lb2 = sl(Lp), Rb2 = sl(Rp);
+      addRibbon(bufs.road, Lb2, Rb2, true, v0.slice(k, e + 1));
+      if (br) {
+        addRibbon(bufs.deck, sl(Lp), sl(Lg), false); addRibbon(bufs.deck, sl(Rg), sl(Rp), false); addRibbon(bufs.deck, sl(Lg), sl(Rg), false);
+        const up = (A, d) => A.map((q) => [q[0], q[1] + d, q[2]]);
+        addRibbon(bufs.rail, sl(Lp), up(sl(Lp), 1.1), false); addRibbon(bufs.rail, up(sl(Rp), 1.1), sl(Rp), false);
+      } else { addRibbon(bufs.skirt, sl(Lp), sl(Lg), false); addRibbon(bufs.skirt, sl(Rg), sl(Rp), false); }
+      k = e;
+    }
+    /* lamps, colliders, piers, road lookup */
+    for (let k2 = 0; k2 < n; k2++) {
+      const x = P[k2][0], z = P[k2][1];
+      if ((hw.big ? k2 % 5 === 0 : k2 % 12 === 0)) lampPos.push([x - tz[k2] * (H + 1.2) * (k2 % 10 ? -1 : 1), y[k2], z + tx[k2] * (H + 1.2) * (k2 % 10 ? -1 : 1), Math.atan2(tx[k2], tz[k2])]);
+      if (isBr[k2]) {
+        COL.push({ x, z, r: 11, top: y[k2] + 1.4, bot: y[k2] - 2.2, deck: true });
+        if (k2 % 3 === 0 && terrainHeight(x, z) < 0.3) pierPos.push([x, y[k2] - 1.5, z]);
+      }
+      if (k2 + 1 < n) {
+        const x1 = P[k2 + 1][0], z1 = P[k2 + 1][1], seg = { x0: x, z0: z, x1, z1, y0: y[k2], y1: y[k2 + 1], hw: H + 0.6 };
+        const i0 = Math.floor((Math.min(x, x1) - H - 2 + HALF) / 64), i1 = Math.floor((Math.max(x, x1) + H + 2 + HALF) / 64), j0 = Math.floor((Math.min(z, z1) - H - 2 + HALF) / 64), j1 = Math.floor((Math.max(z, z1) + H + 2 + HALF) / 64);
+        for (let ii = i0; ii <= i1; ii++) for (let jj = j0; jj <= j1; jj++) { const key = cellKey(ii, jj); let arr = grid.get(key); if (!arr) grid.set(key, arr = []); arr.push(seg); }
+      }
+    }
+    /* cable-stayed pylons on long bridges */
+    for (const b of BRIDGES) if (b.hw === hw && b.len > 330) {
+      for (const f of [0.3, 0.7]) {
+        const k3 = Math.round(b.r0 + (b.r1 - b.r0) * f), x = P[k3][0], z = P[k3][1], top = y[k3] + 58;
+        pylons.push([x, y[k3], z, Math.atan2(tx[k3], tz[k3])]); COL.push({ x, z, r: 6, top: top + 2, bot: -6 });
+        for (let q = 1; q <= 9; q++) for (const sg of [-1, 1]) {
+          const k4 = clamp(k3 + sg * q * 2 + (sg > 0 ? 1 : -1), 0, n - 1);
+          for (const sd of [-1, 1]) cables.push(x + -tz[k3] * sd * H * 0.9, top - q * 1.2, z + tx[k3] * sd * H * 0.9, P[k4][0] - tz[k4] * sd * H * 0.9, y[k4] + 1, P[k4][1] + tx[k4] * sd * H * 0.9);
+        }
+      }
+    }
+    ROADRUNS.push(P);
+  }
+  function roadY(x, z) {
+    const arr = grid.get(cellKey(Math.floor((x + HALF) / 64), Math.floor((z + HALF) / 64))); if (!arr) return null;
+    let best = null, bd = 1e9;
+    for (const s of arr) {
+      const dx = s.x1 - s.x0, dz = s.z1 - s.z0, l2 = dx * dx + dz * dz || 1; let t = ((x - s.x0) * dx + (z - s.z0) * dz) / l2; t = clamp(t, 0, 1);
+      const d = Math.hypot(x - (s.x0 + dx * t), z - (s.z0 + dz * t)); if (d < s.hw && d < bd) { bd = d; best = s.y0 + (s.y1 - s.y0) * t; }
+    }
+    return best;
+  }
+
+  /* road texture */
+  function roadTex(big) {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
+    g.fillStyle = '#3d4045'; g.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 700; i++) { const v = 52 + Math.random() * 26 | 0; g.fillStyle = 'rgb(' + v + ',' + (v + 2) + ',' + (v + 6) + ')'; g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2); }
+    g.fillStyle = '#e9e9e4'; g.fillRect(6, 0, 3, 128); g.fillRect(119, 0, 3, 128);
+    if (big) { g.fillStyle = '#e8c32a'; g.fillRect(61, 0, 2, 128); g.fillRect(65, 0, 2, 128); g.fillStyle = '#e9e9e4'; g.fillRect(32, 8, 3, 56); g.fillRect(93, 8, 3, 56); }
+    else { g.fillStyle = '#e8c32a'; g.fillRect(63, 10, 3, 52); }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  const mk = (B, mat, uv) => {
+    if (!B.p.length) return null; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(B.p, 3)); if (uv) g.setAttribute('uv', new T.Float32BufferAttribute(B.uv, 2)); g.setIndex(B.i); g.computeVertexNormals();
+    const m = new T.Mesh(g, mat); m.frustumCulled = false; scene.add(m); return m;
+  };
+  const sideM = (c) => new T.MeshLambertMaterial({ color: c, side: T.DoubleSide });
+  const roadMatH = new T.MeshLambertMaterial({ map: roadTex(true), side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  /* highways and local roads use the same texture, the big ones carry lane marks */
+  mk(bufs.road, roadMatH, true); mk(bufs.skirt, sideM(0x4b4a40)); mk(bufs.deck, sideM(0x9c9d9a)); mk(bufs.rail, sideM(0xc9ccd0));
+  for (const c of COL) COLLIDERS.push(c);
+
+  /* piers, pylons, cables, lamps */
+  {
+    const o = new T.Object3D();
+    if (pierPos.length) { const im = new T.InstancedMesh(new T.CylinderGeometry(1.7, 2.3, 1, 8), new T.MeshLambertMaterial({ color: 0x9c9d9a }), pierPos.length); pierPos.forEach((q, i) => { const hh = q[1] + 4; o.position.set(q[0], q[1] - hh / 2, q[2]); o.rotation.set(0, 0, 0); o.scale.set(1, hh, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); scene.add(im); }
+    if (pylons.length) { const im = new T.InstancedMesh(new T.BoxGeometry(3.2, 1, 3.2), new T.MeshLambertMaterial({ color: 0xd9dadc }), pylons.length); pylons.forEach((q, i) => { o.position.set(q[0], q[1] + 29, q[2]); o.rotation.set(0, q[3], 0); o.scale.set(1, 62, 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); scene.add(im); }
+    if (cables.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(cables, 3)); const l = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0xb9bcc2 })); l.frustumCulled = false; scene.add(l); }
+    if (lampPos.length) {
+      const pole = new T.InstancedMesh(new T.CylinderGeometry(0.16, 0.2, 9, 5), new T.MeshLambertMaterial({ color: 0x8a9096 }), lampPos.length), head = new T.InstancedMesh(new T.BoxGeometry(0.7, 0.3, 1.8), new T.MeshBasicMaterial({ color: 0xfff0c0 }), lampPos.length);
+      lampPos.forEach((q, i) => { o.rotation.set(0, q[3], 0); o.scale.set(1, 1, 1); o.position.set(q[0], q[1] + 4.5, q[2]); o.updateMatrix(); pole.setMatrixAt(i, o.matrix); o.position.set(q[0], q[1] + 9.1, q[2]); o.updateMatrix(); head.setMatrixAt(i, o.matrix); });
+      scene.add(pole, head);
+    }
+  }
+  for (const P of ROADRUNS) ROADS.push(P.filter((q, k) => k % 6 === 0).map((q) => [q[0], q[1]]));
+  for (const hw of hwy) LANDMARKS.length; /* keep lint quiet */
+
+  /* old straight roads were drawn with a basic material: dim them at night */
+  let oldRoad = null; scene.traverse((m) => { if (!oldRoad && m.isMesh && m.material && m.material.isMeshBasicMaterial && m.material.color.getHex() === 0x4a4d52) oldRoad = m.material; });
+
+  /* ---- ambient traffic on the highways ---- */
+  const NCAR = 160, cars = [];
+  const carBody = new T.InstancedMesh(new T.BoxGeometry(1.9, 0.9, 4.3), new T.MeshLambertMaterial({ color: 0xffffff }), NCAR), carTop = new T.InstancedMesh(new T.BoxGeometry(1.6, 0.7, 2.2), new T.MeshLambertMaterial({ color: 0x20262e }), NCAR);
+  const carLight = new T.InstancedMesh(new T.BoxGeometry(1.5, 0.22, 0.2), new T.MeshBasicMaterial({ color: 0xfff2c8 }), NCAR);
+  const bodyC = [0xc9342b, 0x2d63b4, 0xeeeeee, 0x1f1f23, 0xd7a82a, 0x3a8a56, 0x8f959c, 0xf06a1b];
+  const col = new T.Color();
+  const pick = hwy.filter((h) => h.pts.length > 30);
+  for (let i = 0; i < NCAR && pick.length; i++) {
+    const hw = pick[Math.floor(hash(i, 91) * pick.length)], dir = hash(i, 17) < 0.5 ? 1 : -1, truck = hash(i, 5) < 0.18;
+    cars.push({ hw, s: hash(i, 33) * (hw.pts.length - 2) * 16, v: (truck ? 14 : 20) + hash(i, 44) * 9, dir, lane: (hw.big ? 3.4 : 2.3) * dir * -1, truck });
+    carBody.setColorAt(i, col.setHex(truck ? 0xe9e9e6 : bodyC[Math.floor(hash(i, 7) * bodyC.length)]));
+  }
+  scene.add(carBody, carTop, carLight);
+  const co = new T.Object3D(), cp = new T.Vector3();
+  function trafficStep(dt) {
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i], P = c.hw.pts, n = P.length, len = (n - 1) * 16;
+      c.s += c.v * dt * c.dir; if (c.s > len - 1) { c.s = len - 1; c.dir = -1; c.lane = -c.lane; } else if (c.s < 1) { c.s = 1; c.dir = 1; c.lane = -c.lane; }
+      const k = Math.min(n - 2, Math.floor(c.s / 16)), t = c.s / 16 - k, a = P[k], b = P[k + 1];
+      let dx = b[0] - a[0], dz = b[1] - a[1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+      const x = lerp(a[0], b[0], t) - dz * c.lane, z = lerp(a[1], b[1], t) + dx * c.lane, y = lerp(c.hw.y[k], c.hw.y[k + 1], t) + 0.55, yaw = Math.atan2(dx * c.dir, dz * c.dir);
+      co.position.set(x, y, z); co.rotation.set(0, yaw, 0); co.scale.set(c.truck ? 1.25 : 1, c.truck ? 1.7 : 1, c.truck ? 2.3 : 1); co.updateMatrix(); carBody.setMatrixAt(i, co.matrix);
+      co.scale.set(c.truck ? 0.9 : 1, c.truck ? 1.2 : 1, c.truck ? 0.5 : 1); co.position.set(x - dx * c.dir * (c.truck ? -1.6 : 0.2), y + (c.truck ? 1.1 : 0.8), z - dz * c.dir * (c.truck ? -1.6 : 0.2)); co.updateMatrix(); carTop.setMatrixAt(i, co.matrix);
+      co.scale.set(1, 1, 1); co.position.set(x + dx * c.dir * 2.2 * (c.truck ? 2.3 : 1), y + 0.1, z + dz * c.dir * 2.2 * (c.truck ? 2.3 : 1)); co.updateMatrix(); carLight.setMatrixAt(i, co.matrix);
+    }
+    carBody.instanceMatrix.needsUpdate = carTop.instanceMatrix.needsUpdate = carLight.instanceMatrix.needsUpdate = true;
+    if (carBody.instanceColor) carBody.instanceColor.needsUpdate = true;
+  }
+  function post(dt) {
+    trafficStep(dt); if (V.on) placeVeh(); smokeStep(dt); if (V2) taxiL.material.opacity = clamp(V2.E.night * 1.2, 0, 1);
+    if (V2 && oldRoad) { const d = V2.E.dayF; oldRoad.color.setRGB(0.29 * (0.18 + d * 0.82), 0.3 * (0.18 + d * 0.82), 0.32 * (0.2 + d * 0.8)); }
+  }
+  /* ================= vehicles, garage, ownership ================= */
+  const VEH = {
+    hatch: { kind: 'car', name: 'City Hatch', price: 0, vmax: 38, acc: 8, brk: 16, steer: 1.0, off: 0.62, col: 0xd2493a, L: 3.9, Wd: 1.7, Ht: 1.35, desc: 'Small, nippy and cheap to run.' },
+    sedan: { kind: 'car', name: 'Family Sedan', price: 700, vmax: 47, acc: 9, brk: 17, steer: 0.95, off: 0.6, col: 0x3a6fb5, L: 4.7, Wd: 1.8, Ht: 1.4, desc: 'Comfortable and quicker on the highway.' },
+    suv: { kind: 'car', name: 'Ridge 4x4', price: 1800, vmax: 44, acc: 9, brk: 16, steer: 0.9, off: 1.0, col: 0x3d6b49, L: 4.8, Wd: 1.95, Ht: 1.85, desc: 'Big wheels. Goes anywhere, even off road.' },
+    truck: { kind: 'car', name: 'Haul Truck', price: 3000, vmax: 38, acc: 6.5, brk: 15, steer: 0.7, off: 0.8, col: 0xe3e1da, L: 7.6, Wd: 2.4, Ht: 3.0, desc: 'Heavy, powerful and hard to stop.' },
+    sport: { kind: 'car', name: 'Apex Coupe', price: 4500, vmax: 66, acc: 14, brk: 22, steer: 1.05, off: 0.4, col: 0xf0c020, L: 4.5, Wd: 1.9, Ht: 1.2, desc: 'Low, loud and very quick.' },
+    hyper: { kind: 'car', name: 'Phantom GT', price: 12000, vmax: 92, acc: 20, brk: 28, steer: 1.0, off: 0.3, col: 0x111317, L: 4.7, Wd: 2.0, Ht: 1.1, desc: 'A 330 km/h road rocket.' },
+    dinghy: { kind: 'boat', name: 'Sea Dinghy', price: 0, vmax: 14, acc: 4.5, brk: 5, steer: 0.9, col: 0xe8e8e0, L: 4.2, Wd: 1.8, Ht: 0.8, desc: 'A small outboard boat.' },
+    speed: { kind: 'boat', name: 'Wave Runner', price: 1500, vmax: 32, acc: 9, brk: 8, steer: 1.1, col: 0xff6a2a, L: 5.2, Wd: 2.0, Ht: 1.0, desc: 'Fast, light and fun.' },
+    yacht: { kind: 'boat', name: 'Ocean Yacht', price: 6000, vmax: 22, acc: 5, brk: 5, steer: 0.55, col: 0xf6f6f2, L: 17, Wd: 5, Ht: 4.5, desc: 'Luxury cruiser with three decks.' },
+    jetboat: { kind: 'boat', name: 'Storm Racer', price: 9000, vmax: 48, acc: 13, brk: 10, steer: 1.0, col: 0x1b78d0, L: 7.2, Wd: 2.3, Ht: 1.1, desc: 'A 170 km/h offshore racer.' }
+  };
+  const PLANE_PRICE = { sky: 0, cub: 600, acro: 1200, haul: 3500, jet: 8000, liner: 15000 };
+  const P = V2.P;
+  if (!P.own) P.own = { sky: 1, hatch: 1, dinghy: 1 };
+  if (!P.v3) { P.v3 = 1; P.cash += 2500; ['acro', 'haul', 'jet'].forEach((k) => { /* earlier pilots keep nothing for free, they get the grant */ }); }
+  const saveP = () => { try { localStorage.setItem('hf_career', JSON.stringify(P)); } catch (e) {} };
+  saveP();
+  const owned = (k) => !!P.own[k];
+  const ownedPlanes = () => PLANE_KEYS.filter(owned);
+  if (!owned(CFG.plane)) setPlaneType('sky', true);
+
+  /* ---- models ---- */
+  const gm = (g, c, o) => new T.Mesh(g, new T.MeshLambertMaterial(Object.assign({ color: c }, o || {})));
+  const glassMat = new T.MeshPhongMaterial({ color: 0x20303d, shininess: 90 }), tyre = new T.MeshLambertMaterial({ color: 0x15161a }), headM = new T.MeshBasicMaterial({ color: 0xfff4cf }), tailM = new T.MeshBasicMaterial({ color: 0xff2a2a });
+  function mkCar(k) {
+    const D = VEH[k], g = new T.Group(), wheels = [];
+    const body = gm(new T.BoxGeometry(D.Wd, D.Ht * 0.36, D.L), D.col); body.position.y = 0.55 + D.Ht * 0.18; g.add(body);
+    if (k === 'truck') {
+      const cab = gm(new T.BoxGeometry(D.Wd, D.Ht * 0.62, 2.3), D.col); cab.position.set(0, 0.55 + D.Ht * 0.45, -D.L / 2 + 1.5); g.add(cab);
+      const ws = gm(new T.BoxGeometry(D.Wd - 0.1, D.Ht * 0.28, 0.1), glassMat.color.getHex()); ws.position.set(0, 0.55 + D.Ht * 0.55, -D.L / 2 + 0.38); g.add(ws);
+      const box = gm(new T.BoxGeometry(D.Wd, D.Ht * 0.8, D.L - 3.4), 0xf4f4f1); box.position.set(0, 0.55 + D.Ht * 0.55, 1.5); g.add(box);
+    } else {
+      const lowr = k === 'sport' || k === 'hyper', cw = D.Wd - 0.25, ch = D.Ht * (lowr ? 0.32 : 0.42), cl = D.L * (lowr ? 0.42 : k === 'suv' ? 0.62 : 0.5);
+      const cab = gm(new T.BoxGeometry(cw, ch, cl), 0x1c2630); cab.position.set(0, 0.55 + D.Ht * 0.36 + ch / 2, D.L * (lowr ? 0.06 : 0.05)); g.add(cab);
+      const roof = gm(new T.BoxGeometry(cw - 0.05, 0.08, cl - 0.6), D.col); roof.position.set(0, cab.position.y + ch / 2 + 0.03, cab.position.z); g.add(roof);
+      if (k === 'hyper') { const wing = gm(new T.BoxGeometry(D.Wd, 0.06, 0.5), 0x111111); wing.position.set(0, 1.25, D.L / 2 - 0.2); g.add(wing); }
+    }
+    const wr = k === 'truck' ? 0.6 : k === 'suv' ? 0.5 : 0.36;
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const w = new T.Mesh(new T.CylinderGeometry(wr, wr, 0.3, 14).rotateZ(Math.PI / 2), tyre); w.position.set(sx * (D.Wd / 2 - 0.1), wr, sz * D.L * 0.32); g.add(w); wheels.push(w);
+      if (k === 'truck') { const w2 = w.clone(); w2.position.z = sz * D.L * 0.32 + (sz > 0 ? 1.3 : 0); if (sz > 0) g.add(w2); }
+    }
+    for (const sx of [-1, 1]) { const hl = new T.Mesh(new T.BoxGeometry(0.4, 0.18, 0.1), headM); hl.position.set(sx * (D.Wd / 2 - 0.4), 0.6 + D.Ht * 0.2, -D.L / 2 - 0.02); g.add(hl); const tl = new T.Mesh(new T.BoxGeometry(0.4, 0.16, 0.1), tailM); tl.position.set(sx * (D.Wd / 2 - 0.4), 0.6 + D.Ht * 0.2, D.L / 2 + 0.02); g.add(tl); }
+    g.userData.wheels = wheels; return g;
+  }
+  function mkBoat(k) {
+    const D = VEH[k], g = new T.Group(), hullM = gm(new T.BoxGeometry(D.Wd, 0.9, D.L * 0.7), D.col);
+    hullM.position.set(0, 0.2, D.L * 0.15); g.add(hullM);
+    const bow = gm(new T.CylinderGeometry(0.02, D.Wd / 2 * 1.2, D.L * 0.34, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4), D.col); bow.scale.set(1, 0.55, 1); bow.position.set(0, 0.2, -D.L * 0.35); g.add(bow);
+    const stripe = gm(new T.BoxGeometry(D.Wd + 0.05, 0.12, D.L * 0.7), 0x1a2a40); stripe.position.set(0, 0.0, D.L * 0.15); g.add(stripe);
+    if (k === 'dinghy') { const seat = gm(new T.BoxGeometry(D.Wd - 0.3, 0.12, 0.5), 0x7a5a38); seat.position.set(0, 0.7, 0.4); g.add(seat); const mo = gm(new T.BoxGeometry(0.35, 0.7, 0.3), 0x222222); mo.position.set(0, 0.5, D.L / 2 - 0.1); g.add(mo); }
+    else if (k === 'yacht') {
+      const d1 = gm(new T.BoxGeometry(D.Wd - 0.6, 1.5, D.L * 0.5), 0xfafaf7); d1.position.set(0, 1.5, 1.2); g.add(d1);
+      const d2 = gm(new T.BoxGeometry(D.Wd - 1.4, 1.3, D.L * 0.32), 0xfafaf7); d2.position.set(0, 3.0, 2.6); g.add(d2);
+      const gl = gm(new T.BoxGeometry(D.Wd - 0.5, 0.5, D.L * 0.5 + 0.02), 0x1c2c3a); gl.position.set(0, 1.7, 1.2); g.add(gl);
+      const mast = gm(new T.CylinderGeometry(0.12, 0.12, 4.2, 6), 0xdddddd); mast.position.set(0, 4.8, 2.6); g.add(mast);
+    } else {
+      const cab = gm(new T.BoxGeometry(D.Wd - 0.5, 0.7, D.L * 0.3), 0x1c2630); cab.position.set(0, 1.0, 0.1); g.add(cab);
+      const fin = gm(new T.BoxGeometry(0.08, 0.7, 0.9), D.col); fin.position.set(0, 1.0, D.L * 0.45); g.add(fin);
+    }
+    return g;
+  }
+  const vehG = new T.Group(); vehG.visible = false; scene.add(vehG); vehG.rotation.order = 'YXZ';
+  let vehModel = null;
+  const wakeGeo = new T.BufferGeometry(), wakeP = new Float32Array(70 * 3).fill(-9999); wakeGeo.setAttribute('position', new T.BufferAttribute(wakeP, 3));
+  const wake = new T.Points(wakeGeo, new T.PointsMaterial({ color: 0xffffff, size: 2.2, map: null, transparent: true, opacity: 0.6, depthWrite: false })); wake.frustumCulled = false; wake.visible = false; scene.add(wake);
+  let wakeI = 0, wakeT = 0;
+
+  /* ---- physics ---- */
+  const V = { on: false, k: 'hatch', x: 0, z: 0, y: 0, fy: 0, v: 0, vx: 0, vz: 0, hp: 100, pitch: 0, roll: 0, onRoad: false, spin: 0 };
+  const surfY = (x, z) => { const ry = roadY(x, z); if (ry !== null) return ry + 0.02; return Math.max(terrainHeight(x, z), 0); };
+  function hit(D, vr, hv) {
+    for (let i = 0; i < COLLIDERS.length; i++) {
+      const c = COLLIDERS[i]; if (c.deck && V.onRoad) continue;
+      const dx = V.x - c.x, dz = V.z - c.z, rr = c.r + vr; if (dx * dx + dz * dz > rr * rr) continue;
+      if (V.y > c.top || (c.bot != null && V.y + hv < c.bot)) continue;
+      const d = Math.hypot(dx, dz) || 0.01, nx = dx / d, nz = dz / d; V.x = c.x + nx * rr; V.z = c.z + nz * rr;
+      const fx = -Math.sin(V.fy), fz = -Math.cos(V.fy), vn = (V.vx * nx + V.vz * nz);
+      if (vn < 0) { V.vx -= nx * vn * 1.5; V.vz -= nz * vn * 1.5; const imp = -vn; if (imp > 6) { V.hp -= (imp - 5) * 1.6; toast('Crash! Damage ' + Math.round(100 - V.hp) + '%'); crashSound(); S.shake = 0.5; } }
+    }
+  }
+  function drive(dt) {
+    const D = VEH[V.k], boat = D.kind === 'boat', brk = readInput(dt) || !!keys.Space;
+    const a = clamp(-S.pitchIn, -1, 1), fx = -Math.sin(V.fy), fz = -Math.cos(V.fy), rx = Math.cos(V.fy), rz = -Math.sin(V.fy);
+    let fv = V.vx * fx + V.vz * fz, lv = V.vx * rx + V.vz * rz;
+    const gh0 = surfY(V.x, V.z);
+    V.onRoad = !boat && roadY(V.x, V.z) !== null;
+    const offF = boat ? 1 : (V.onRoad ? 1 : D.off);
+    const vmax = D.vmax * offF * (boat ? 1 : 1);
+    let target = a >= 0 ? a * vmax : a * vmax * 0.3;
+    if (Math.abs(a) > 0.04) {
+      const dv = target - fv, lim = (Math.sign(dv) === Math.sign(fv) || Math.abs(fv) < 0.3) ? D.acc * (1 - clamp(Math.abs(fv) / (vmax * 1.05), 0, 0.92) * 0.55) : D.brk;
+      fv += clamp(dv, -lim * dt, lim * dt);
+    } else fv -= Math.sign(fv) * Math.min(Math.abs(fv), (boat ? 1.2 + Math.abs(fv) * 0.12 : 2.2 + Math.abs(fv) * 0.03) * dt);
+    if (brk) fv -= Math.sign(fv) * Math.min(Math.abs(fv), (boat ? 5 : 18) * dt);
+    if (!boat) { const sl = slopeAt(V.x, V.z); const hx = terrainHeight(V.x + fx * 3, V.z + fz * 3) - terrainHeight(V.x - fx * 3, V.z - fz * 3); fv -= clamp(hx / 6, -0.6, 0.6) * 9.8 * 0.5 * dt * (V.onRoad ? 0.6 : 1); }
+    /* steering */
+    const st = clamp(S.rollIn, -1, 1), sp = Math.abs(fv), dir = fv >= -0.2 ? 1 : -1;
+    const yr = boat ? st * D.steer * clamp(sp / 5, 0, 1) * (1 - clamp(sp / (D.vmax * 1.6), 0, 0.5)) * 0.8 : st * D.steer * (sp / (sp + 7)) * (1 - clamp(sp / (D.vmax * 1.2), 0, 0.62)) * 1.15;
+    V.fy -= yr * dt * dir * (boat ? 1 : 1);
+    /* grip: cars lose lateral speed fast, boats slide */
+    const kk = boat ? 1.1 : (brk && sp > 8 ? 1.2 : 7.5 * (V.onRoad ? 1 : 0.7));
+    lv *= Math.exp(-kk * dt);
+    if (!boat && sp > 24 && Math.abs(st) > 0.6 && !V.onRoad) lv += -st * sp * 0.04 * dt * 8;
+    const nfx = -Math.sin(V.fy), nfz = -Math.cos(V.fy), nrx = Math.cos(V.fy), nrz = -Math.sin(V.fy);
+    V.vx = nfx * fv + nrx * lv; V.vz = nfz * fv + nrz * lv;
+    let nx = V.x + V.vx * dt, nz = V.z + V.vz * dt;
+    const th = terrainHeight(nx, nz), rdy = boat ? null : roadY(nx, nz);
+    if (boat) { if (th > -0.35) { const bn = Math.hypot(V.vx, V.vz); if (bn > 6) { V.hp -= (bn - 5) * 1.2; toast('Grounded! Damage ' + Math.round(100 - V.hp) + '%'); crashSound(); } V.vx *= -0.3; V.vz *= -0.3; nx = V.x; nz = V.z; } }
+    else if (rdy === null && (th < -0.5 || Math.abs(th - gh0) / Math.max(0.01, Math.hypot(nx - V.x, nz - V.z)) > 0.85)) { const bn = Math.hypot(V.vx, V.vz); if (bn > 9) { V.hp -= (bn - 8) * 0.7; crashSound(); } V.vx *= -0.2; V.vz *= -0.2; nx = V.x; nz = V.z; if (th < -0.5 && bn > 4) toast('Water ahead. Find a bridge'); }
+    V.x = nx; V.z = nz;
+    const lim = HALF - 140; if (Math.abs(V.x) > lim || Math.abs(V.z) > lim) { V.x = clamp(V.x, -lim, lim); V.z = clamp(V.z, -lim, lim); V.vx = V.vz = 0; toast('Edge of the map'); }
+    const ground = boat ? Math.sin(S.time * 1.3 + V.x * 0.01) * 0.12 + Math.sin(S.time * 2.1) * 0.05 - 0.15 : surfY(V.x, V.z);
+    V.y += (ground - V.y) * Math.min(1, dt * (boat ? 5 : 18));
+    V.onRoad = !boat && roadY(V.x, V.z) !== null;
+    hit(D, boat ? D.Wd * 0.6 + D.L * 0.2 : D.Wd * 0.5 + 0.9, D.Ht);
+    /* tilt */
+    if (boat) { V.pitch += (clamp(sp / D.vmax, 0, 1) * 0.1 + Math.sin(S.time * 1.7) * 0.015 - V.pitch) * Math.min(1, dt * 3); V.roll += (-st * sp / D.vmax * 0.18 + Math.sin(S.time * 1.2 + 1) * 0.02 - V.roll) * Math.min(1, dt * 3); }
+    else {
+      const hf = surfY(V.x + nfx * D.L * 0.4, V.z + nfz * D.L * 0.4), hb = surfY(V.x - nfx * D.L * 0.4, V.z - nfz * D.L * 0.4), hr = surfY(V.x + nrx * D.Wd * 0.5, V.z + nrz * D.Wd * 0.5), hl = surfY(V.x - nrx * D.Wd * 0.5, V.z - nrz * D.Wd * 0.5);
+      V.pitch += (Math.atan2(hf - hb, D.L * 0.8) - V.pitch) * Math.min(1, dt * 8); V.roll += (Math.atan2(hr - hl, D.Wd) - st * Math.min(sp, 40) * 0.0035 - V.roll) * Math.min(1, dt * 8);
+    }
+    V.spin += fv * dt;
+    S.pos.set(V.x, V.y + (boat ? 1 : 0.6), V.z); S.speed = Math.hypot(V.vx, V.vz); S.vy = 0; S.fy = V.fy; S.throttle = Math.abs(a); S.onGround = true;
+    S.q.setFromAxisAngle({ x: 0, y: 1, z: 0 }, V.fy);
+    S.fvx = V.vx; S.fvz = V.vz;
+    if (V.hp <= 0) { V.hp = 0; endGame('Wrecked', 'Your ' + D.name + ' is wrecked.', true); }
+    /* wake */
+    if (boat) { wakeT -= dt; if (wakeT <= 0 && sp > 2) { wakeT = 0.06; wakeP[wakeI * 3] = V.x - nfx * D.L * 0.45 + (Math.random() - 0.5) * 1.2; wakeP[wakeI * 3 + 1] = 0.25; wakeP[wakeI * 3 + 2] = V.z - nfz * D.L * 0.45 + (Math.random() - 0.5) * 1.2; wakeI = (wakeI + 1) % 70; wakeGeo.attributes.position.needsUpdate = true; } }
+  }
+  function placeVeh() {
+    const D = VEH[V.k]; vehG.position.set(V.x, V.y, V.z); vehG.rotation.set(V.pitch, V.fy, V.roll);
+    if (vehModel && vehModel.userData.wheels) for (const w of vehModel.userData.wheels) w.rotation.x = V.spin * 2.2;
+  }
+  function setVehModel(k) { if (vehModel) vehG.remove(vehModel); vehModel = VEH[k].kind === 'car' ? mkCar(k) : mkBoat(k); vehG.add(vehModel); }
+
+  /* ---- chase camera ---- */
+  function cam(dt) {
+    const D = VEH[V.k], boat = D.kind === 'boat', back = (boat ? 6 + D.L * 0.5 : 4.6 + D.L * 0.55) + (S.view === 2 ? 6 : 0), up = (boat ? 2.4 + D.Ht : 1.8 + D.Ht * 0.8);
+    const fx = -Math.sin(V.fy), fz = -Math.cos(V.fy);
+    if (S.view === 1) {
+      camera.position.set(V.x + fx * (D.L * 0.05), V.y + (boat ? D.Ht + 0.9 : 0.85 + D.Ht * 0.55), V.z + fz * (D.L * 0.05)); camera.up.set(0, 1, 0);
+      camera.lookAt(V.x + fx * 30, V.y + (boat ? D.Ht + 0.6 : 0.75 + D.Ht * 0.5) + V.pitch * 20, V.z + fz * 30); camera.fov += (74 - camera.fov) * 0.1;
+    } else {
+      tA.set(V.x - fx * back, V.y + up, V.z - fz * back);
+      if (S.camSnap) camera.position.copy(tA); else camera.position.lerp(tA, 1 - Math.exp(-dt * 5));
+      const gmin = groundAt(camera.position.x, camera.position.z) + 1.0; if (camera.position.y < gmin && !boat) camera.position.y = gmin;
+      camera.up.set(0, 1, 0); camera.lookAt(V.x + fx * 8, V.y + 1.2, V.z + fz * 8);
+      camera.fov += ((62 + clamp(S.speed / 80, 0, 1) * 18) - camera.fov) * 0.08;
+    }
+    camera.updateProjectionMatrix(); S.camSnap = false;
+    if (S.shake > 0) { S.shake = Math.max(0, S.shake - dt * 2); camera.position.x += (Math.random() - 0.5) * S.shake; camera.position.y += (Math.random() - 0.5) * S.shake; }
+    sky.position.copy(camera.position);
+  }
+
+  /* ---- start a drive ---- */
+  function nearestRoadPoint(x, z) {
+    let best = null, bd = 1e12;
+    for (const h of hwy) for (let i = 0; i < h.pts.length; i += 2) { const dx = h.pts[i][0] - x, dz = h.pts[i][1] - z, d = dx * dx + dz * dz; if (d < bd) { bd = d; best = { h, i }; } }
+    return best;
+  }
+  function spawn(k) {
+    const D = VEH[k], A = AIRPORTS[S.startAp]; V.k = k; V.hp = 100; V.vx = V.vz = 0; V.v = 0; V.pitch = V.roll = 0; V.spin = 0;
+    if (D.kind === 'car') {
+      const ac = access(A), r = nearestRoadPoint(ac.x, ac.z);
+      if (r) { const P2 = r.h.pts, i = clamp(r.i, 1, P2.length - 2), dx = P2[i + 1][0] - P2[i - 1][0], dz = P2[i + 1][1] - P2[i - 1][1]; V.x = P2[i][0] + (-dz / Math.hypot(dx, dz)) * -2.2; V.z = P2[i][1] + (dx / Math.hypot(dx, dz)) * -2.2; V.fy = Math.atan2(-dx, -dz); }
+      else { V.x = ac.x; V.z = ac.z; V.fy = 0; }
+    } else {
+      let found = null;
+      for (let R = 300; R < 12000 && !found; R += 250) for (let a = 0; a < TAU; a += 0.17) {
+        const x = A.x + Math.cos(a) * R, z = A.z + Math.sin(a) * R; if (Math.abs(x) > HALF - 600 || Math.abs(z) > HALF - 600) continue;
+        let ok = true; for (const [dx, dz] of [[60, 0], [-60, 0], [0, 60], [0, -60], [120, 120], [-120, -120]]) if (terrainHeight(x + dx, z + dz) > -3) { ok = false; break; }
+        if (ok) { found = [x, z, a]; break; }
+      }
+      if (!found) found = [A.x + 400, A.z, 0];
+      V.x = found[0]; V.z = found[1]; V.fy = Math.atan2(-Math.cos(found[2]), -Math.sin(found[2]));
+    }
+    V.y = surfY(V.x, V.z); setVehModel(k); S.pos.set(V.x, V.y + 0.6, V.z);
+  }
+  function begin(mode) {
+    document.body.classList.toggle('vehmode', mode === 'drive');
+    if (mode !== 'drive') { V.on = false; vehG.visible = false; wake.visible = false; beam.visible = false; CJ.on = false; if (S.wpt && S.wpt.cj) S.wpt = null; if (S.pm === 'veh') S.pm = 'plane'; return; }
+    V.on = true; S.pm = 'veh'; spawn(S.drvKey || 'hatch'); vehG.visible = true; wake.visible = VEH[V.k].kind === 'boat'; walker.visible = false; chuteG.visible = false; plane.visible = false;
+    for (let i = 0; i < 70; i++) wakeP[i * 3 + 1] = -9999;
+    S.camSnap = true; S.started = true; S.wpt = null; newCourier();
+  }
+  const hint = () => (VEH[V.k].kind === 'car' ? 'Drive! W / S accelerate and brake, A / D steer, Space handbrake, C camera' : 'Set sail! W / S throttle and reverse, A / D steer, Space brake, C camera');
+  function stepVeh(dt) {
+    drive(dt); placeVeh(); S.warn = ''; courierStep(dt);
+    if (V2) { const r = V2.tick(dt, S); if (r) return; }
+  }
+  const frameVeh = () => { if (V.on) placeVeh(); };
+
+  /* ---- garage ---- */
+  const gar = { tab: 'planes' };
+  function statBars(o) { return '<span class="gst">' + o.map((q) => q[0] + ' <i style="width:' + Math.round(clamp(q[1], 0.05, 1) * 54) + 'px"></i>').join('</span><span class="gst">') + '</span>'; }
+  function renderGarage() {
+    const root = $('garage'), items = [];
+    if (gar.tab === 'planes') for (const k of PLANE_KEYS) { const p = PLANES[k]; items.push({ id: k, kind: 'plane', name: p.name, desc: p.desc, price: PLANE_PRICE[k] || 0, stats: statBars([['Speed', p.vt / 130], ['Agility', p.roll / 3.8], ['Power', p.thr / 32]]), sel: CFG.plane === k }); }
+    else for (const k in VEH) if (VEH[k].kind === (gar.tab === 'cars' ? 'car' : 'boat')) { const d = VEH[k]; items.push({ id: k, kind: d.kind, name: d.name, desc: d.desc, price: d.price, stats: statBars([['Speed', d.vmax / 92], ['Accel', d.acc / 20], ['Handling', d.steer / 1.1]]), sel: false }); }
+    root.innerHTML = '<div class="card glass" style="display:block;max-width:900px;margin:auto"><h1 style="font-size:30px;margin:0 0 6px">Garage</h1><div class="credits"><div class="credit">Cash <b>' + money2(P.cash) + '</b></div><div class="credit">Rank <b>' + (V2.rank ? V2.rank() : '') + '</b></div></div>' +
+      '<div class="gtabs">' + [['planes', 'Aircraft'], ['cars', 'Cars'], ['boats', 'Boats']].map((t) => '<button data-tab="' + t[0] + '" class="' + (gar.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>').join('') + '</div>' +
+      '<div class="gl">' + items.map((it) => { const own = owned(it.id), can = P.cash >= it.price;
+        return '<div class="gi' + (it.sel ? ' sel' : '') + '"><div class="gn"><b>' + it.name + '</b><span class="num">' + (own ? 'Owned' : money2(it.price)) + '</span></div><div class="gd">' + it.desc + '</div><div class="gs">' + it.stats + '</div>' +
+          '<div class="ga">' + (own ? (it.kind === 'plane' ? '<button data-act="use" data-id="' + it.id + '"' + (it.sel ? ' disabled' : '') + '>' + (it.sel ? 'Selected' : 'Use this plane') + '</button>' : '<button class="go" data-act="drive" data-id="' + it.id + '">' + (it.kind === 'car' ? 'Drive now' : 'Sail now') + '</button>') : '<button data-act="buy" data-id="' + it.id + '"' + (can ? '' : ' disabled') + '>' + (can ? 'Buy' : 'Need ' + money2(it.price - P.cash) + ' more') + '</button>') + '</div></div>'; }).join('') + '</div>' +
+      '<div class="mini"><button id="garBack">Back</button></div></div>';
+    root.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { gar.tab = b.dataset.tab; renderGarage(); }));
+    root.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.id, act = b.dataset.act;
+      if (act === 'buy') { const price = gar.tab === 'planes' ? PLANE_PRICE[id] : VEH[id].price; if (P.cash >= price) { P.cash -= price; P.own[id] = 1; saveP(); beep(660, 0.12, 'triangle', 0.2); setTimeout(() => beep(990, 0.18, 'triangle', 0.2), 110); } }
+      else if (act === 'use') { setPlaneType(id); }
+      else if (act === 'drive') { S.drvKey = id; startGame('drive'); return; }
+      renderGarage(); if (V2) V2.menuText();
+    }));
+    $('garBack').addEventListener('click', () => { showScreen('menu'); if (V2) V2.menuText(); });
+  }
+  const money2 = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  function openGarage() { renderGarage(); showScreen('garage'); }
+  $('btnGarage').addEventListener('click', openGarage);
+
+  /* ---- parked cars around towns and terminals ---- */
+  {
+    const spots = [];
+    for (const t of TOWNS) for (let i = 0; i < 14; i++) { const a = hash(i * 3 + Math.round(t.x), Math.round(t.z)), side = i % 2 ? 1 : -1, along = (hash(i, Math.round(t.x)) - 0.5) * 300; if (i < 7) spots.push([t.x + along, t.z + side * 6.2, 0]); else spots.push([t.x + side * 6.2, t.z + along, Math.PI / 2]); }
+    for (const a of AIRPORTS) { const ac = access(a); for (let i = 0; i < 6 + a.cls * 6; i++) spots.push([ac.x + 14 + (i % 3) * 7, ac.z - 40 + Math.floor(i / 3) * 10 + (a.cls === 3 ? 0 : 0), 0]); }
+    const n = spots.length, b2 = new T.InstancedMesh(new T.BoxGeometry(1.8, 0.8, 4.2), new T.MeshLambertMaterial({ color: 0xffffff }), n), t2 = new T.InstancedMesh(new T.BoxGeometry(1.5, 0.6, 2.1), new T.MeshLambertMaterial({ color: 0x1d242c }), n), o = new T.Object3D(), cc = new T.Color();
+    let m = 0;
+    spots.forEach((s, i) => {
+      const gy = groundAt(s[0], s[1]); if (gy < 1 || runwayAt(s[0], s[1])) return;
+      o.position.set(s[0], gy + 0.62, s[1]); o.rotation.set(0, s[2] + (i % 3 ? 0 : Math.PI), 0); o.scale.set(1, 1, 1); o.updateMatrix(); b2.setMatrixAt(m, o.matrix);
+      o.position.y += 0.7; o.position.z += 0; o.updateMatrix(); t2.setMatrixAt(m, o.matrix); b2.setColorAt(m, cc.setHex(bodyC[(i * 5 + 3) % bodyC.length])); m++;
+    });
+    b2.count = t2.count = m; scene.add(b2, t2);
+  }
+
+  const DOT3 = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })();
+  const stats3 = {};
+  /* ================= roadside life, industry, harbours, courier jobs ================= */
+  const dummy = new T.Object3D(), tcol = new T.Color();
+  function makeInst(geo, mat, list) {
+    if (!list.length) return null;
+    const im = new T.InstancedMesh(geo, mat, list.length);
+    list.forEach((q, i) => { dummy.position.set(q[0], q[1], q[2]); dummy.rotation.set(0, q[3] || 0, 0); dummy.scale.set(q[4] || 1, q[5] || 1, q[6] || 1); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); if (q[7] !== undefined) im.setColorAt(i, tcol.setHex(q[7])); });
+    scene.add(im); return im;
+  }
+  const rnd = (i, s) => hash(i * 7 + s, s * 13 + i);
+  const okLand = (x, z) => terrainHeight(x, z) > 1.5 && !runwayAt(x, z) && Math.abs(x) < HALF - 300 && Math.abs(z) < HALF - 300;
+  /* trees along the roads */
+  {
+    const trunks = [], crowns = [], crowns2 = []; let n = 0;
+    for (const h of hwy) {
+      const P = h.pts, H = h.W / 2 + 7;
+      for (let i = 4; i < P.length - 4 && n < 7000; i += 2) {
+        if (h.isBr[i] || rnd(i + n, 3) < 0.35) continue;
+        const dx = P[i + 1][0] - P[i - 1][0], dz = P[i + 1][1] - P[i - 1][1], l = Math.hypot(dx, dz) || 1;
+        for (const sd of [-1, 1]) {
+          const x = P[i][0] - dz / l * H * sd + (rnd(i, 5) - 0.5) * 4, z = P[i][1] + dx / l * H * sd + (rnd(i, 6) - 0.5) * 4;
+          if (!okLand(x, z) || roadY(x, z) !== null) continue;
+          const gy = terrainHeight(x, z), s = 0.8 + rnd(i + sd, 9) * 0.7; n++;
+          trunks.push([x, gy + 1.2 * s, z, 0, s, s * 2.4, s]); (rnd(i, 11) < 0.5 ? crowns : crowns2).push([x, gy + 4.4 * s, z, 0, s, s * (1 + rnd(i, 4) * 0.5), s]);
+        }
+      }
+    }
+    makeInst(new T.CylinderGeometry(0.18, 0.26, 1, 5), new T.MeshLambertMaterial({ color: 0x5a4332 }), trunks);
+    makeInst(new T.ConeGeometry(1.7, 5.2, 7), new T.MeshLambertMaterial({ color: 0x2f6a38 }), crowns);
+    makeInst(new T.IcosahedronGeometry(2.2, 0), new T.MeshLambertMaterial({ color: 0x5c8f3a, flatShading: true }), crowns2);
+  }
+  /* gas stations and billboards along the big roads */
+  {
+    const big = hwy.filter((h) => h.big && h.pts.length > 40), roofs = [], posts = [], stores = [], pumps = [], boards = [];
+    const adT = ['HORIZON AIR|fly higher', 'SKY BURGER|open 24 hours', 'FUEL STOP|next exit', 'CROWN HOTEL|rooms from $49', 'PIXEL PHONES|ring in the new', 'WAVE TOURS|sail the bay'];
+    const texs = adT.map((t, i) => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); const cl = ['#d33a2c', '#2c6bd3', '#2fa05a', '#8a3fc0', '#e08a20', '#18909e'][i]; g.fillStyle = cl; g.fillRect(0, 0, 256, 128); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 84, 256, 44); g.fillStyle = '#fff'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; const [a, b] = t.split('|'); g.fillText(a, 128, 58); g.font = '22px sans-serif'; g.fillText(b, 128, 112); return new T.CanvasTexture(c); });
+    for (let k = 0; k < 16 && big.length; k++) {
+      const h = big[Math.floor(rnd(k, 21) * big.length)], i = 10 + Math.floor(rnd(k, 22) * (h.pts.length - 20)); if (h.isBr[i]) continue;
+      const P = h.pts, dx = P[i + 1][0] - P[i - 1][0], dz = P[i + 1][1] - P[i - 1][1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, sd = k % 2 ? 1 : -1, off = h.W / 2 + 30;
+      const x = P[i][0] - uz * off * sd, z = P[i][1] + ux * off * sd, y = terrainHeight(x, z); if (!okLand(x, z) || y < 2) continue;
+      const yaw = Math.atan2(ux, uz);
+      if (k % 2) { /* gas station */
+        roofs.push([x, y + 5.6, z, yaw, 18, 0.6, 9]); for (const a of [-1, 1]) for (const b of [-1, 1]) posts.push([x + (ux * a * 7 + -uz * b * 3.5), y + 2.8, z + (uz * a * 7 + ux * b * 3.5), 0, 1, 5.6, 1]);
+        stores.push([x + -uz * -14 * sd, y + 2, z + ux * -14 * sd, yaw, 14, 4, 8]); for (const a of [-1, 1]) pumps.push([x + ux * a * 3.5, y + 0.9, z + uz * a * 3.5, yaw, 0.7, 1.8, 0.5]);
+        COLLIDERS.push({ x, z, r: 12, top: y + 7 });
+      } else { /* billboard */
+        const bm = new T.Mesh(new T.BoxGeometry(15, 7.5, 0.4), new T.MeshLambertMaterial({ map: texs[k % texs.length], emissive: 0x303030 })); bm.position.set(x, y + 12, z); bm.rotation.y = yaw + Math.PI / 2 * (sd > 0 ? 1 : -1) + Math.PI / 2; scene.add(bm);
+        for (const a of [-4.5, 4.5]) posts.push([x + ux * a * 0 + -uz * a * 0 + (Math.cos(bm.rotation.y) * a), y + 5, z - Math.sin(bm.rotation.y) * a, 0, 0.9, 10, 0.9]);
+        COLLIDERS.push({ x, z, r: 9, top: y + 17 });
+      }
+    }
+    makeInst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xd8dde2 }), roofs);
+    makeInst(new T.CylinderGeometry(0.25, 0.25, 1, 6), new T.MeshLambertMaterial({ color: 0x777f87 }), posts);
+    makeInst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xe9d9b8 }), stores);
+    makeInst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xcc3a2a }), pumps);
+  }
+  /* factories with smoking chimneys, and cranes at the harbours */
+  const smokers = [];
+  {
+    const sheds = [], tanks = [], chim = [], bands = [], ctn = [], legs = [], booms = [];
+    const sites = [];
+    for (const nd of nodes.filter((q) => q.k !== 'airport')) { const a = rnd(Math.round(nd.x), 31) * TAU; sites.push([nd.x + Math.cos(a) * 520, nd.z + Math.sin(a) * 520, nd.k]); }
+    let fc = 0, hc = 0;
+    for (const [x0, z0, kind] of sites) {
+      if (fc < 12 && okLand(x0, z0) && Math.abs(terrainHeight(x0 + 60, z0) - terrainHeight(x0 - 60, z0)) < 6 && roadY(x0, z0) === null) {
+        const y = terrainHeight(x0, z0), yw = rnd(fc, 41) * 3; fc++;
+        sheds.push([x0, y + 5, z0, yw, 46, 10, 26], [x0 + 38 * Math.cos(yw), y + 4, z0 - 38 * Math.sin(yw), yw, 22, 8, 22]);
+        tanks.push([x0 - 40, y + 5, z0 + 24, 0, 9, 10, 9], [x0 - 40, y + 5, z0 + 42, 0, 9, 10, 9]);
+        for (const dx of [-24, -14]) { chim.push([x0 + dx, y + 36, z0 - 22, 0, 4.4, 72, 4.4]); bands.push([x0 + dx, y + 63, z0 - 22, 0, 4.7, 7, 4.7]); }
+        COLLIDERS.push({ x: x0 - 19, z: z0 - 22, r: 7, top: y + 74 }, { x: x0, z: z0, r: 30, top: y + 12 });
+        for (let q = 0; q < 2; q++) smokers.push({ x: x0 - 24 + q * 10, y: y + 72, z: z0 - 22, a: [] });
+      }
+    }
+    makeInst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xb9b6ad }), sheds);
+    makeInst(new T.CylinderGeometry(0.5, 0.5, 1, 12), new T.MeshLambertMaterial({ color: 0xd7dbde }), tanks);
+    makeInst(new T.CylinderGeometry(0.45, 0.55, 1, 10), new T.MeshLambertMaterial({ color: 0xb85c43 }), chim);
+    makeInst(new T.CylinderGeometry(0.5, 0.5, 1, 10), new T.MeshLambertMaterial({ color: 0xf2f2f2 }), bands);
+    /* harbours : find the shore beside coastal towns */
+    const ports = [], cranes = [];
+    const coast = nodes.filter((q) => q.k !== 'airport');
+    for (const nd of coast) {
+      if (hc >= 9) break;
+      for (let a = 0; a < TAU && hc < 9; a += 0.4) {
+        let sx = 0, sz = 0, ok = false;
+        for (let d = 250; d < 1700; d += 40) { const x = nd.x + Math.cos(a) * d, z = nd.z + Math.sin(a) * d; if (terrainHeight(x, z) < -0.5) { sx = nd.x + Math.cos(a) * (d - 40); sz = nd.z + Math.sin(a) * (d - 40); ok = true; break; } }
+        if (!ok) continue;
+        let deep = true; for (let d = 20; d <= 200; d += 30) if (terrainHeight(sx + Math.cos(a) * d, sz + Math.sin(a) * d) > -1.2) { deep = false; break; }
+        if (!deep || !okLand(sx - Math.cos(a) * 60, sz - Math.sin(a) * 60) || ports.some((p) => Math.hypot(p[0] - sx, p[1] - sz) < 1500)) continue;
+        ports.push([sx, sz, a]); hc++; break;
+      }
+    }
+    const yardM = new T.MeshLambertMaterial({ color: 0x80848a }), pierM = new T.MeshLambertMaterial({ color: 0x9a9690 });
+    for (const [sx, sz, a] of ports) {
+      const yaw = Math.atan2(Math.cos(a), Math.sin(a)) + Math.PI, c = Math.cos(a), s = Math.sin(a), gy = Math.max(terrainHeight(sx, sz), 0.6);
+      const pl = new T.Mesh(new T.BoxGeometry(70, 1.4, 150), yardM); pl.position.set(sx - c * 50, gy + 0.2, sz - s * 50); pl.rotation.y = -a + Math.PI / 2; scene.add(pl);
+      const pr = new T.Mesh(new T.BoxGeometry(16, 1.6, 130), pierM); pr.position.set(sx + c * 62, 1.2, sz + s * 62); pr.rotation.y = -a + Math.PI / 2; scene.add(pr);
+      for (let k = 0; k < 28; k++) { const row = k % 7, col = Math.floor(k / 7); const px = sx - c * (30 + row * 8) - s * (-26 + col * 17), pz = sz - s * (30 + row * 8) + c * (-26 + col * 17); ctn.push([px, gy + 1.3 + (k % 3 === 0 ? 2.5 : 0) + 0.7, pz, -a + Math.PI / 2, 2.5, 2.5, 6.2, [0xc0392b, 0x2e86c1, 0xf4d03f, 0x27ae60, 0xe67e22, 0xecf0f1][(k * 7 + hc) % 6]]); }
+      for (const o of [-1, 1]) { const px = sx + c * 40 + (-s) * o * 11, pz = sz + s * 40 + c * o * 11; legs.push([px, gy + 18, pz, -a + Math.PI / 2, 2, 36, 2]); booms.push([px - c * 10, gy + 36, pz - s * 10, -a + Math.PI / 2, 2, 2, 46]); COLLIDERS.push({ x: px, z: pz, r: 6, top: gy + 38 }); }
+      COLLIDERS.push({ x: sx - c * 55, z: sz - s * 55, r: 30, top: gy + 8 });
+      const ship = new T.Group(); const hull = gm(new T.BoxGeometry(18, 7, 100), [0x1f3a5f, 0x8a2a2a, 0x2a5a3a][hc % 3]); hull.position.y = 1.5; ship.add(hull);
+      const bow = gm(new T.CylinderGeometry(0.1, 9, 18, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4), 0x1f3a5f); bow.scale.set(1, 0.4, 1); bow.position.set(0, 1.5, -57); ship.add(bow);
+      const br = gm(new T.BoxGeometry(14, 14, 10), 0xf2f2ee); br.position.set(0, 12, 36); ship.add(br);
+      for (let q = 0; q < 6; q++) { const cb = gm(new T.BoxGeometry(5, 2.6, 6), [0xc0392b, 0x2e86c1, 0xf4d03f, 0x27ae60][q % 4]); cb.position.set(q % 2 ? -3.2 : 3.2, 6.2, -34 + Math.floor(q / 2) * 18); ship.add(cb); }
+      ship.position.set(sx + c * 62 + (-s) * 25, 0.6, sz + s * 62 + c * 25); ship.rotation.y = -a + Math.PI / 2 + Math.PI; scene.add(ship);
+      COLLIDERS.push({ x: ship.position.x, z: ship.position.z, r: 26, top: 16, bot: -3 }); COLLIDERS.push({ x: ship.position.x - s * 0 + c * 0, z: ship.position.z, r: 20, top: 16 });
+    }
+    makeInst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xffffff }), ctn);
+    makeInst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xe0a21b }), legs);
+    makeInst(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xe0a21b }), booms);
+    stats3.portList = ports; stats3.ports = ports.length; stats3.factories = fc;
+  }
+  const smokeGeo = new T.BufferGeometry(), SMN = Math.max(1, smokers.length) * 24, smokeP = new Float32Array(SMN * 3).fill(-9999);
+  smokeGeo.setAttribute('position', new T.BufferAttribute(smokeP, 3));
+  const smoke = new T.Points(smokeGeo, new T.PointsMaterial({ color: 0xb8bcc2, size: 26, map: DOT3, transparent: true, opacity: 0.35, depthWrite: false })); smoke.frustumCulled = false; scene.add(smoke);
+  function smokeStep(dt) {
+    const w = S.wind || { x: 0, z: 0 };
+    smokers.forEach((s, si) => { if (!s.k) s.k = 0; s.k += dt; if (s.k > 0.5) { s.k = 0; s.a.push({ x: s.x, y: s.y, z: s.z, t: 0 }); if (s.a.length > 24) s.a.shift(); } for (let i = 0; i < 24; i++) { const q = s.a[i]; if (q) { q.t += dt; q.y += 6 * dt; q.x += (w.x * 1.2 + 3) * dt; q.z += w.z * 1.2 * dt; smokeP[(si * 24 + i) * 3] = q.x; smokeP[(si * 24 + i) * 3 + 1] = q.y; smokeP[(si * 24 + i) * 3 + 2] = q.z; } } });
+    smokeGeo.attributes.position.needsUpdate = true;
+  }
+
+  /* ---- courier jobs while driving or sailing ---- */
+  const beam = new T.Mesh(new T.CylinderGeometry(5, 5, 260, 14, 1, true), new T.MeshBasicMaterial({ color: 0x3ad6ff, transparent: true, opacity: 0.3, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, fog: false })); beam.visible = false; scene.add(beam);
+  const CJ = { on: false, tx: 0, tz: 0, t: 0, lim: 0, pay: 0, n: 0, d: 0 };
+  function newCourier() {
+    const boat = VEH[V.k].kind === 'boat'; let x = 0, z = 0, ok = false;
+    for (let tries = 0; tries < 200 && !ok; tries++) {
+      const a = Math.random() * TAU, d = (boat ? 700 : 1400) + Math.random() * (boat ? 2500 : 5500); x = V.x + Math.cos(a) * d; z = V.z + Math.sin(a) * d;
+      if (Math.abs(x) > HALF - 800 || Math.abs(z) > HALF - 800) continue;
+      if (boat) ok = terrainHeight(x, z) < -4 && terrainHeight(x + 40, z) < -3 && terrainHeight(x, z + 40) < -3;
+      else { const q = nearestRoadPoint(x, z); if (q) { const pt = q.h.pts[q.i]; if (Math.hypot(pt[0] - V.x, pt[1] - V.z) > 1200) { x = pt[0]; z = pt[1]; ok = true; } } }
+    }
+    if (!ok) { CJ.on = false; beam.visible = false; return; }
+    const d = Math.hypot(x - V.x, z - V.z); CJ.on = true; CJ.tx = x; CJ.tz = z; CJ.d = d; CJ.t = 0; CJ.lim = Math.round(d / (VEH[V.k].vmax * (boat ? 0.55 : 0.5)) + 25); CJ.pay = Math.round((d / 1000 * (boat ? 70 : 55) + 60) / 5) * 5;
+    S.wpt = { name: boat ? 'Delivery buoy' : 'Delivery point', x, z, career: false, cj: true };
+    const ty = boat ? 0 : surfY(x, z); beam.position.set(x, ty + 130, z); beam.visible = true;
+  }
+  function courierStep(dt) {
+    if (!CJ.on) return;
+    CJ.t += dt; const d = Math.hypot(CJ.tx - V.x, CJ.tz - V.z), jb = document.getElementById('job');
+    if (jb) { jb.hidden = false; const left = CJ.lim - CJ.t; jb.innerHTML = 'Courier &rarr; ' + fmtDist(d) + ' · <span style="' + (left < 15 ? 'color:#ffb454' : '') + '">' + (left >= 0 ? Math.ceil(left) + ' s' : 'late') + '</span> · $' + CJ.pay; }
+    if (d < 32) {
+      const late = CJ.t > CJ.lim, pay = Math.round(CJ.pay * (late ? 0.6 : 1) * (0.5 + 0.5 * V.hp / 100) / 5) * 5;
+      P.cash += pay; CJ.n++; saveP(); toast('Delivered! +$' + pay + (late ? ' (late)' : '') + ' · total deliveries ' + CJ.n); beep(880, 0.1, 'triangle', 0.2); setTimeout(() => beep(1320, 0.15, 'triangle', 0.2), 100); newCourier();
+    }
+  }
+
+  /* blue taxiway edge lights, glowing at night */
+  const taxiPts = [];
+  for (const a of AIRPORTS) {
+    const W = a.w, cl = a.cls, dx = W / 2 + (cl === 3 ? 125 : cl === 2 ? 95 : 70), tw = cl === 3 ? 24 : cl === 2 ? 19 : 14, tx = a.x + dx;
+    for (let z = a.z - a.half + 40; z < a.z + a.half - 30; z += 24) for (const sd of [-1, 1]) taxiPts.push(tx + sd * (tw / 2 + 0.8), a.top + 0.35, z);
+  }
+  const tg = new T.BufferGeometry(); tg.setAttribute('position', new T.Float32BufferAttribute(taxiPts, 3));
+  const taxiL = new T.Points(tg, new T.PointsMaterial({ color: 0x4a8bff, size: 4, map: DOT3, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); taxiL.frustumCulled = false; scene.add(taxiL);
+
+  return { stats3, smokers, hint, step: stepVeh, cam, begin, ownedPlanes, openGarage, isBoat: () => VEH[S.drvKey || 'hatch'].kind === 'boat', VEH, vstate: V, post, roadY, hwy, BRIDGES, totalLen, nodes, edges, ROADRUNS, cars, stats: () => ({ ...stats3, roads: hwy.length, bridges: BRIDGES.length, km: Math.round(totalLen / 1000), lamps: lampPos.length, piers: pierPos.length, cols: COL.length }) };
 })();
 
 /* ---------- UI wiring ---------- */
@@ -3464,7 +4234,7 @@ function setStartAp(i) {
 }
 $('apBtn').addEventListener('click', () => setStartAp(S.startAp + 1));
 $('planeBtn').hidden = PLANE_KEYS.length < 2;
-$('planeBtn').addEventListener('click', () => { setPlaneType(PLANE_KEYS[(PLANE_KEYS.indexOf(CFG.plane) + 1) % PLANE_KEYS.length]); });
+$('planeBtn').addEventListener('click', () => { const L = V3 ? V3.ownedPlanes() : PLANE_KEYS; setPlaneType(L[(L.indexOf(CFG.plane) + 1) % L.length]); });
 $('apBtn').textContent = 'Start: ' + AIRPORTS[0].name;
 
 /* ---------- updates and version switching (app builds only) ---------- */
@@ -3611,7 +4381,7 @@ if (UPD) {
 buildWorldMap();
 setPlaneType(CFG.plane, true);
 applyCfg();
-window.__hf = { get V2() { return V2; }, exitAction, PARKED, setPlaneType, PL: () => PL, goMenu, TI, CFG, applyCfg, updateRadio, setMapSpan, mapState: () => ({ mapSpan, mapFollow, mapNorthUp, trail: TRAIL.length }), step, findApproach, ENDS, S, AIRPORTS, TOWNS, LANDMARKS, COLLIDERS, ROADS, BUILDINGS, terrainHeight, groundAt, slopeAt, startGame, toggleMap, setStartAp };
+window.__hf = { get V2() { return V2; }, get V3() { return V3; }, exitAction, PARKED, setPlaneType, PL: () => PL, goMenu, TI, CFG, applyCfg, updateRadio, setMapSpan, mapState: () => ({ mapSpan, mapFollow, mapNorthUp, trail: TRAIL.length }), step, findApproach, ENDS, S, AIRPORTS, TOWNS, LANDMARKS, COLLIDERS, ROADS, BUILDINGS, terrainHeight, groundAt, slopeAt, startGame, toggleMap, setStartAp };
 goMenu();
 requestAnimationFrame(frame);
 })();
