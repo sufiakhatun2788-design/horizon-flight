@@ -1,10 +1,25 @@
 {
- "latest": "3.6",
+ "latest": "3.7",
  "versions": [
+  {
+   "v": "3.7",
+   "file": "HorizonFlight-3.7.html",
+   "size": 959465,
+   "date": "2026-12-13",
+   "notes": [
+    "Get out of any plane or vehicle and walk to cars and boats: press V (BOARD on phones) next to one to get in. Cars are parked at every airport terminal and boats at the harbour piers",
+    "Car and boat models rebuilt: curved body shells, glass, pillars, lights, mirrors, real wheels, plus a V-shaped boat hull with decks, windscreens, cabins and engines",
+    "Full vehicle control: headlights (L), horn (H), handbrake, get out (V), call your car or boat to where you stand (J)",
+    "Rescue system (T or the RESCUE button): puts a car back on the road or a boat back on the water and repairs it for $150; a taxi takes you to the nearest airport when on foot; a tow truck moves a parked plane to the runway. A wrecked vehicle no longer ends the game",
+    "Stuck detection offers a rescue automatically",
+    "World fixes: highways now route around masts, pylons and wind turbines instead of through them; boat wake is round instead of square blocks",
+    "Phones: all new buttons tested with real touch input; vehicle HUD shows only speed"
+   ]
+  },
   {
    "v": "3.6",
    "file": "HorizonFlight-3.6.html",
-   "size": 937508,
+   "size": 959465,
    "date": "2026-12-13",
    "notes": [
     "Fixed: after updating, the app wrongly said you were running an older version without the update menu",
