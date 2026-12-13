@@ -1,10 +1,20 @@
 {
- "latest": "3.4",
+ "latest": "3.5",
  "versions": [
+  {
+   "v": "3.5",
+   "file": "HorizonFlight-3.5.html",
+   "size": 933628,
+   "date": "2026-12-13",
+   "notes": [
+    "New loading screen at startup with progress bar, stage messages and flight tips; it fades into the menu once the world is ready",
+    "New Horizon Flight logo: a plane climbing over the sunset horizon. It appears on the loading screen, the menu, the browser tab and the app icon"
+   ]
+  },
   {
    "v": "3.4",
    "file": "HorizonFlight-3.4.html",
-   "size": 920563,
+   "size": 933628,
    "date": "2026-12-12",
    "notes": [
     "Phone screens re-fitted: the compass, radio messages, speed readout, system bar, buttons, joystick and route text no longer overlap on any phone size (tested 568 to 932 px wide)",
