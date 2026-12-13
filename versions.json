@@ -1,10 +1,22 @@
 {
- "latest": "3.7",
+ "latest": "3.8",
  "versions": [
+  {
+   "v": "3.8",
+   "file": "HorizonFlight-3.8.html",
+   "size": 962534,
+   "date": "2026-12-14",
+   "notes": [
+    "Real loading screen: the bar and text now follow the actual start-up steps (terrain, airports, cities, forests, highways, vehicles, map) instead of a timer",
+    "Loading can no longer hang silently: if something fails you see the reason with Try again and Low graphics buttons; a watchdog reports a stalled load",
+    "Safe mode: if the game is closed or crashes during loading twice in a row, the next launch automatically uses the lighter world so it can start on weaker phones",
+    "The loading screen never blocks taps once the game is ready"
+   ]
+  },
   {
    "v": "3.7",
    "file": "HorizonFlight-3.7.html",
-   "size": 959465,
+   "size": 962534,
    "date": "2026-12-13",
    "notes": [
     "Get out of any plane or vehicle and walk to cars and boats: press V (BOARD on phones) next to one to get in. Cars are parked at every airport terminal and boats at the harbour piers",
