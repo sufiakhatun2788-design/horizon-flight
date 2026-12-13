@@ -1,10 +1,21 @@
 {
- "latest": "3.5",
+ "latest": "3.6",
  "versions": [
+  {
+   "v": "3.6",
+   "file": "HorizonFlight-3.6.html",
+   "size": 937508,
+   "date": "2026-12-13",
+   "notes": [
+    "Fixed: after updating, the app wrongly said you were running an older version without the update menu",
+    "Adaptive HUD: when two panels would sit on the same spot, the less important one moves to free space, and drops out of the way if there is no room",
+    "Clearer view: new Smart HUD style (default) fades the side panels; Clear mode keeps only speed, compass, throttle, ILS and controls. Change it in Settings > HUD style"
+   ]
+  },
   {
    "v": "3.5",
    "file": "HorizonFlight-3.5.html",
-   "size": 933628,
+   "size": 937508,
    "date": "2026-12-13",
    "notes": [
     "New loading screen at startup with progress bar, stage messages and flight tips; it fades into the menu once the world is ready",

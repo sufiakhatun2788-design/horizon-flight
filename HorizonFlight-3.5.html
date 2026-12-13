@@ -338,6 +338,17 @@ body.touch #timeBox{top:calc(98px + var(--st))}
   body.touch #ilsBox{width:70px}
   body.touch #tbtns{transform:scale(.88);transform-origin:bottom right}
 }
+
+/* ===== smart / clear HUD ===== */
+.fitHide{opacity:0!important;pointer-events:none!important}
+body.hud-smart #sysBox,body.hud-smart #infoBox,body.hud-smart #scoreBox,body.hud-smart #navTxt,body.hud-smart #timeBox{opacity:.5;background:rgba(8,16,26,.35)!important;backdrop-filter:none!important;transition:opacity .3s}
+body.hud-smart #adiBox,body.hud-smart #miniBox,body.hud-smart #ilsBox{opacity:.82}
+body.hud-smart.touch .tb,body.hud-smart.touch #joy,body.hud-smart.touch #tthr{opacity:.62}
+body.hud-smart #speedBox,body.hud-smart #thrBox{background:rgba(8,16,26,.45)!important}
+body.hud-clear #sysBox,body.hud-clear #infoBox,body.hud-clear #scoreBox,body.hud-clear #navTxt,body.hud-clear #adiBox,body.hud-clear #miniBox,body.hud-clear #timeBox{display:none!important}
+body.hud-clear.touch .tb,body.hud-clear.touch #joy,body.hud-clear.touch #tthr{opacity:.5}
+body.hud-clear #speedBox,body.hud-clear #thrBox{background:rgba(8,16,26,.3)!important}
+body.hud-hudmin #sysBox,body.hud-hudmin #infoBox,body.hud-hudmin #navTxt{display:none!important}
 </style>
 <style>
 #boot{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 38%,#12385e 0%,#081a2e 55%,#040b14 100%);color:#eaf2fa;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
@@ -1739,7 +1750,7 @@ const S = {
   startAp: 0, mapOpen: false, wpt: null,
   wind: { x: 0, z: 0 }, bounce: 0, bounces: 0, airTime: 0, landing: null, landBoxUntil: 0
 };
-const CFG_DEF = { tod: 'auto', wx: 'auto', plane: 'sky', q: 'high', sens: 1, spd: 'kmh', alt: 'm', vol: 1, voice: true, fps: false, gfx: 'ultra', theme: 'cyan', ui: 1, hud: 'full' };
+const CFG_DEF = { tod: 'auto', wx: 'auto', plane: 'sky', q: 'high', sens: 1, spd: 'kmh', alt: 'm', vol: 1, voice: true, fps: false, gfx: 'ultra', theme: 'cyan', ui: 1, hud2: 'smart' };
 const CFG = Object.assign({}, CFG_DEF);
 try { Object.assign(CFG, JSON.parse(localStorage.getItem('hf_settings') || '{}')); } catch (e) {}
 const SPD_U = { kmh: [3.6, 'km/h'], kn: [1.94384, 'kt'], mph: [2.23694, 'mph'] };
@@ -2549,13 +2560,14 @@ const SET_ROWS = [
   { k: 'voice', t: 'Tower radio voice', d: 'Spoken calls. The text always shows', o: [[true, 'On'], [false, 'Off']] },
   { k: 'theme', t: 'Colour theme', d: 'Accent colour for the whole interface', o: [['cyan', 'Cyan'], ['amber', 'Amber'], ['emerald', 'Emerald'], ['violet', 'Violet'], ['rose', 'Rose']] },
   { k: 'ui', t: 'Interface size', r: [0.8, 1.3, 0.05], f: (v) => Math.round(v * 100) + '%' },
-  { k: 'hud', t: 'HUD style', d: 'Minimal hides the systems and info panels', o: [['full', 'Full'], ['hudmin', 'Minimal']] },
+  { k: 'hud2', t: 'HUD style', d: 'Smart fades side panels so the view stays clear. Clear keeps only the essentials', o: [['full', 'Full'], ['smart', 'Smart'], ['hudmin', 'Minimal'], ['clear', 'Clear']] },
   { k: 'fps', t: 'FPS counter', o: [[true, 'On'], [false, 'Off']] }
 ];
 let appliedQ = 'high';
 function applyCfg() {
   ['cyan','amber','emerald','violet','rose'].forEach((t) => document.body.classList.toggle('th-' + t, CFG.theme === t));
-  document.body.classList.toggle('hudmin', CFG.hud === 'hudmin');
+  ['smart', 'hudmin', 'clear'].forEach((m) => document.body.classList.toggle('hud-' + m, CFG.hud2 === m));
+  if (window.UIFit) UIFit.run();
   document.documentElement.style.setProperty('--uis', String(CFG.ui || 1));
   try { gfxApply(); } catch (e) {}
   const cap = { low: 0.75, med: 1, high: COARSE ? 1.25 : 1.5 }[CFG.q] || 1.5;
@@ -4634,6 +4646,47 @@ if (UPD) {
   refreshBanner();
   if (updateUrl()) setTimeout(() => checkForUpdate(false), 1500);
 }
+
+/* ---------- Adaptive HUD layout: panels never stack on each other ---------- */
+const UIFit = (() => {
+  const ANCH = ['ttop', 'joy', 'tbtns', 'tthr', 'thrBox', 'speedBox', 'compass', 'warn'];
+  const MOVE = ['adiBox', 'ilsBox', 'miniBox', 'radio', 'landBox', 'toast', 'job', 'sysBox', 'scoreBox', 'timeBox', 'infoBox', 'navTxt', 'fps'];
+  const ESS = { adiBox: 1, ilsBox: 1, miniBox: 1, radio: 1 };
+  const els = {}; [...ANCH, ...MOVE].forEach((id) => { els[id] = document.getElementById(id); });
+  const vis = (e) => { if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return null; const r = e.getBoundingClientRect(); return r.width < 4 || r.height < 4 ? null : r; };
+  const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+  let busy = false;
+  function run() {
+    if (busy || S.state !== 'playing') return; busy = true;
+    const W = innerWidth, H = innerHeight, PAD = 5, occ = [];
+    for (const id of MOVE) { const e = els[id]; if (e) { e.style.translate = '0px 0px'; e.classList.remove('fitHide'); } }
+    for (const id of ANCH) { const r = vis(els[id]); if (r) occ.push(r); }
+    for (const id of MOVE) {
+      const e = els[id], r = vis(e); if (!r) continue;
+      const bump = occ.filter((o) => hit(r, o));
+      let best = null;
+      if (bump.length) {
+        const cand = [];
+        for (const o of bump) cand.push([0, o.bottom - r.top + PAD], [0, o.top - r.bottom - PAD], [o.right - r.left + PAD, 0], [o.left - r.right - PAD, 0]);
+        for (let k = 0; k < bump.length; k++) for (const o of occ) cand.push([0, o.bottom - r.top + PAD], [o.right - r.left + PAD, 0]);
+        cand.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+        for (const [dx, dy] of cand) {
+          const q = { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy };
+          if (q.left < 4 || q.right > W - 4 || q.top < 4 || q.bottom > H - 4) continue;
+          if (occ.some((o) => hit(q, o))) continue;
+          best = [dx, dy]; break;
+        }
+        if (!best) { if (!ESS[id]) e.classList.add('fitHide'); continue; }
+        e.style.translate = best[0] + 'px ' + best[1] + 'px';
+        occ.push({ left: r.left + best[0], right: r.right + best[0], top: r.top + best[1], bottom: r.bottom + best[1] });
+      } else occ.push(r);
+    }
+    busy = false;
+  }
+  setInterval(run, 300); addEventListener('resize', () => setTimeout(run, 60)); addEventListener('orientationchange', () => setTimeout(run, 200));
+  return { run };
+})();
+window.UIFit = UIFit;
 buildWorldMap();
 setPlaneType(CFG.plane, true);
 applyCfg();
@@ -4644,7 +4697,7 @@ try { renderer.compile(scene, camera); } catch (e) {}
 requestAnimationFrame(() => requestAnimationFrame(() => { if (window.__bootDone) window.__bootDone(); }));
 })();
 </script>
-<script>(function(){var t0=Date.now();function go(){var s=document.createElement('script');s.text=document.getElementById('gsrc').textContent;document.body.appendChild(s)}
+<script>window.HF_SYSTEM=true;(function(){var t0=Date.now();function go(){var s=document.createElement('script');s.text=document.getElementById('gsrc').textContent;document.body.appendChild(s)}
 window.__bootDone=function(){try{localStorage.setItem('hf_bootms',String(Date.now()-t0))}catch(e){}var b=document.getElementById('boot');if(!b)return;b.classList.add('done');setTimeout(function(){b.classList.add('out')},450);setTimeout(function(){b.remove()},1300)};
 requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,60)})})})()</script>
 </body>
