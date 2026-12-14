@@ -356,6 +356,17 @@ body.hud-clear #speedBox,body.hud-clear #thrBox{background:rgba(8,16,26,.3)!impo
 body.hud-hudmin #sysBox,body.hud-hudmin #infoBox,body.hud-hudmin #navTxt{display:none!important}
 body.vehmode #uAlt,body.vehmode #hAlt,body.vehmode #uAgl,body.vehmode #hAgl,body.vehmode #uVs,body.vehmode #hVs{display:none}
 body.vehmode #speedBox .big{font-size:26px}
+
+#school{left:calc(10px + var(--sl));top:calc(120px + var(--st));width:230px;padding:10px 12px}
+#school .stt{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+#school ol{list-style:none;margin:0;padding:0;font-size:12px;display:grid;gap:3px}
+#school li{color:#8ea3b8;padding-left:20px;position:relative}
+#school li::before{content:"";position:absolute;left:2px;top:3px;width:9px;height:9px;border-radius:50%;border:1px solid #587089}
+#school li.ok{color:#9be7b8}#school li.ok::before{background:#4be0a0;border-color:#4be0a0}
+#school li.cur{color:#fff;font-weight:600}#school li.cur::before{border-color:var(--acc);box-shadow:0 0 8px var(--accg);background:var(--acc)}
+#schHint{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:#d5e2ee;line-height:1.35}
+body.touch #school{width:190px;top:calc(98px + var(--st));padding:6px 9px;font-size:11px}
+body.touch #school li:not(.cur){display:none}body.touch #school .stt{margin-bottom:3px}body.touch #schHint{font-size:11px;margin-top:4px;padding-top:4px}
 </style>
 <style>
 #boot{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at 50% 38%,#12385e 0%,#081a2e 55%,#040b14 100%);color:#eaf2fa;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease,visibility .6s}
@@ -468,6 +479,7 @@ body.vehmode #speedBox .big{font-size:26px}
     <span class="lbl">Autopilot</span><span class="v num" id="sAP">OFF</span>
     <span class="lbl">Wind</span><span class="v num" id="sWind">Calm</span>
   </div>
+  <div id="school" class="glass" hidden><div class="stt">Flight school</div><ol id="schList"></ol><div id="schHint"></div></div>
   <div id="speedBox" class="glass">
     <span class="lbl" id="uSpd">km/h</span><span class="big num" id="hSpeed">0</span>
     <span class="lbl" id="uAlt">Alt m</span><span class="v num" id="hAlt">0</span>
@@ -533,6 +545,7 @@ body.vehmode #speedBox .big{font-size:26px}
         <button class="btn" id="btnEng">Engine failure<small>The engine quits far from the runway. Glide down and land safely, on an airfield or in a field.</small></button>
         <button class="btn" id="btnCareer">Career<small>Contracts, ranks and achievements.</small></button>
         <button class="btn" id="btnGarage">Garage<small>Buy planes, cars and boats with your cash, then drive or sail.</small></button>
+        <button class="btn" id="btnSchool">Flight school<small>A guided first flight: take off, climb, turn and land with step-by-step help.</small></button>
         <button class="btn" id="btnFree">Free flight<small>No timer, no rings. Explore the island and practise landings.</small></button>
       </div>
       <div class="mini">
@@ -841,7 +854,7 @@ if (BIG) {
   GFX.wn.wrapS = GFX.wn.wrapT = T.RepeatWrapping; GFX.wn.repeat.set(260, 260);
 }
 function gfxApply() {
-  GFX.on = BIG && CFG.gfx === 'ultra';
+  GFX.on = BIG && CFG.gfx === 'ultra' && !GFX.forceOff;
   if (!BIG) return;
   renderer.shadowMap.enabled = GFX.on; sun.castShadow = GFX.on;
   renderer.toneMapping = GFX.on ? T.ACESFilmicToneMapping : T.NoToneMapping;
@@ -1775,7 +1788,7 @@ const S = {
   startAp: 0, mapOpen: false, wpt: null,
   wind: { x: 0, z: 0 }, bounce: 0, bounces: 0, airTime: 0, landing: null, landBoxUntil: 0
 };
-const CFG_DEF = { tod: 'auto', wx: 'auto', plane: 'sky', q: 'high', sens: 1, spd: 'kmh', alt: 'm', vol: 1, voice: true, fps: false, gfx: 'ultra', theme: 'cyan', ui: 1, hud2: 'smart' };
+const CFG_DEF = { tod: 'auto', wx: 'auto', plane: 'sky', q: 'high', sens: 1, spd: 'kmh', alt: 'm', vol: 1, voice: true, fps: false, gfx: 'ultra', auto: true, theme: 'cyan', ui: 1, hud2: 'smart' };
 const CFG = Object.assign({}, CFG_DEF);
 try { Object.assign(CFG, JSON.parse(localStorage.getItem('hf_settings') || '{}')); } catch (e) {}
 const SPD_U = { kmh: [3.6, 'km/h'], kn: [1.94384, 'kt'], mph: [2.23694, 'mph'] };
@@ -2581,6 +2594,7 @@ addEventListener('resize', () => { if (S.mapOpen) { layoutMap(); drawFullMap(); 
 const SET_ROWS = [
   { k: 'q', t: 'Graphics quality', d: 'Resolution and view distance', o: [['low', 'Low'], ['med', 'Medium'], ['high', 'High']] },
   { k: 'gfx', t: 'Ultra graphics', d: 'Real-time shadows, filmic colour, sun glow, wave-lit water', o: [['ultra', 'Ultra'], ['std', 'Standard']] },
+  { k: 'auto', t: 'Auto performance', d: 'Lowers shadows and resolution on its own if the frame rate drops', o: [[true, 'On'], [false, 'Off']] },
   { k: 'sens', t: 'Stick sensitivity', d: 'How far the plane answers the controls', r: [0.5, 1.5, 0.05], f: (v) => Math.round(v * 100) + '%' },
   { k: 'spd', t: 'Speed unit', o: [['kmh', 'km/h'], ['kn', 'knots'], ['mph', 'mph']] },
   { k: 'alt', t: 'Altitude unit', d: 'Feet also shows climb rate in ft/min', o: [['m', 'Metres'], ['ft', 'Feet']] },
@@ -2592,6 +2606,7 @@ const SET_ROWS = [
   { k: 'fps', t: 'FPS counter', o: [[true, 'On'], [false, 'Off']] }
 ];
 let appliedQ = 'high';
+const AUTO = { scale: 1, good: 0, note: 0, maxDt: 0 };
 function applyCfg() {
   ['cyan','amber','emerald','violet','rose'].forEach((t) => document.body.classList.toggle('th-' + t, CFG.theme === t));
   ['smart', 'hudmin', 'clear'].forEach((m) => document.body.classList.toggle('hud-' + m, CFG.hud2 === m));
@@ -2600,7 +2615,7 @@ function applyCfg() {
   try { gfxApply(); } catch (e) {}
   const cap = { low: 0.75, med: 1, high: COARSE ? 1.25 : 1.5 }[CFG.q] || 1.5;
   if (!LOWGFX) {
-    const want = Math.min(window.devicePixelRatio || 1, cap);
+    const want = Math.max(0.5, Math.min(window.devicePixelRatio || 1, cap) * AUTO.scale);
     if (want !== pixRatio) { pixRatio = want; renderer.setPixelRatio(pixRatio); renderer.setSize(innerWidth, innerHeight); }
   } else if (CFG.q !== appliedQ) {
     appliedQ = CFG.q; pixRatio = { low: 0.65, med: 0.85, high: 1 }[CFG.q] || 1;
@@ -2629,7 +2644,7 @@ function renderSettings() {
       row.o.forEach((o) => {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = o[1];
         if (CFG[row.k] === o[0]) b.className = 'on';
-        b.addEventListener('click', () => { CFG[row.k] = o[0]; applyCfg(); renderSettings(); });
+        b.addEventListener('click', () => { CFG[row.k] = o[0]; if (row.k === 'gfx') GFX.forceOff = false; if (row.k === 'auto' && o[0]) { AUTO.scale = 1; GFX.forceOff = false; } applyCfg(); renderSettings(); });
         seg.appendChild(b);
       });
       d.appendChild(seg);
@@ -3011,12 +3026,14 @@ function startGame(mode) {
   if (V2) V2.begin(mode);
   if (V3) V3.begin(mode);
   setRingUI(mode === 'rings');
-  el.mode.textContent = mode === 'rings' ? 'Ring challenge' : mode === 'land' ? 'Landing practice' : mode === 'engine' ? 'Engine failure' : mode === 'drive' ? (V3 && V3.isBoat() ? 'Sailing' : 'Driving') : mode === 'career' ? 'Career · ' + (V2 && V2.CAR.job ? V2.CAR.job.jt.name : '') : 'Free flight';
+  if (mode === 'school') schBegin(); else schEnd();
+  AUTO.good = 0; AUTO.note = 0;
+  el.mode.textContent = mode === 'school' ? 'Flight school' : mode === 'rings' ? 'Ring challenge' : mode === 'land' ? 'Landing practice' : mode === 'engine' ? 'Engine failure' : mode === 'drive' ? (V3 && V3.isBoat() ? 'Sailing' : 'Driving') : mode === 'career' ? 'Career · ' + (V2 && V2.CAR.job ? V2.CAR.job.jt.name : '') : 'Free flight';
   el.best.textContent = 'Best ' + S.best;
   el.hud.hidden = false;
   showScreen(null);
   S.state = 'playing';
-  toast(mode === 'drive' && V3 ? V3.hint() : mode === 'engine' ? 'Engine failure! Lower the nose, pick a landing spot' : mode === 'land' ? 'Final approach. Lower gear and flaps, follow the pink needles' : S.touchOn ? 'Slide the throttle up to take off' : 'Hold Shift to open the throttle');
+  toast(mode === 'school' ? 'Flight school. Follow the steps on the left' : mode === 'drive' && V3 ? V3.hint() : mode === 'engine' ? 'Engine failure! Lower the nose, pick a landing spot' : mode === 'land' ? 'Final approach. Lower gear and flaps, follow the pink needles' : S.touchOn ? 'Slide the throttle up to take off' : 'Hold Shift to open the throttle');
 }
 function goMenu() {
   resetFlight();
@@ -3024,7 +3041,7 @@ function goMenu() {
   if (V2) { V2.begin('menu'); V2.menuText(); }
   if (V3) V3.begin('menu');
   S.mode = 'rings';
-  el.hud.hidden = true;
+  el.hud.hidden = true; schEnd();
   S.state = 'menu';
   showScreen('menu');
   if (UPD) refreshBanner();
@@ -3302,6 +3319,41 @@ function updateCamera(dt) {
 }
 let camOff = 0;
 
+
+/* ---------- Flight school: a guided first flight ---------- */
+const SCH = { step: 0, t: 0, base: 0, air: false, done: false };
+const schAgl = () => Math.max(0, S.pos.y - groundAt(S.pos.x, S.pos.z) - GEAR);
+const SCH_STEPS = [
+  { t: 'Full throttle', h: 'Push the throttle to the maximum (R key, or the throttle slider).', ok: () => S.throttle > 0.9 },
+  { t: 'Take off', h: 'Stay on the centreline. At about 60 knots pull back gently.', ok: () => !S.onGround && schAgl() > 8 },
+  { t: 'Raise the landing gear', h: 'Once you are climbing, press G (GEAR) to retract the wheels.', ok: () => S.gear < 0.5 },
+  { t: 'Climb to 300 m', h: 'Keep a gentle climb. If the plane shakes, lower the nose to avoid a stall.', ok: () => schAgl() > 300 },
+  { t: 'Turn 90 degrees', h: 'Roll gently left or right and hold the turn, then level the wings.', ok: (dt) => { const h = headingRad(); if (SCH.base === null) SCH.base = h; let d = Math.abs(h - SCH.base); if (d > Math.PI) d = TAU - d; return d > 1.45; }, init: () => { SCH.base = headingRad(); } },
+  { t: 'Level flight', h: 'Flatten out and keep the vertical speed near zero for 5 seconds.', ok: (dt) => { if (Math.abs(S.vy) < 1.6 && schAgl() > 150) SCH.t += dt; else SCH.t = Math.max(0, SCH.t - dt); return SCH.t > 5; }, init: () => { SCH.t = 0; } },
+  { t: 'Gear and flaps down', h: 'Slow down, then press G for gear and F for flaps. Fly toward a runway.', ok: () => S.gear > 0.5 && S.flaps > 0 },
+  { t: 'Land and stop', h: 'Descend gently, touch down on the runway, then brake to a stop.', ok: (dt) => { if (!S.onGround) SCH.air = true; return SCH.air && S.onGround && S.speed < 2.5; }, init: () => { SCH.air = false; } }
+];
+const schEl = { box: $('school'), list: $('schList'), hint: $('schHint') };
+function schRender() {
+  schEl.list.textContent = '';
+  SCH_STEPS.forEach((st, i) => { const li = document.createElement('li'); li.textContent = st.t; li.className = i < SCH.step ? 'ok' : i === SCH.step ? 'cur' : ''; schEl.list.appendChild(li); });
+  schEl.hint.textContent = SCH.step < SCH_STEPS.length ? SCH_STEPS[SCH.step].h : 'Well done, you are a pilot!';
+}
+function schBegin() { SCH.step = 0; SCH.t = 0; SCH.base = null; SCH.air = false; SCH.done = false; schEl.box.hidden = false; schRender(); }
+function schEnd() { schEl.box.hidden = true; }
+function schTick(dt) {
+  if (S.mode !== 'school' || S.state !== 'playing' || SCH.done || S.pm !== 'plane') return;
+  const st = SCH_STEPS[SCH.step];
+  if (st.ok(dt)) {
+    SCH.step++; beep(880, 0.12, 'sine', 0.1);
+    if (SCH.step >= SCH_STEPS.length) {
+      SCH.done = true; schRender(); let pay = 0;
+      try { if (V3 && !localStorage.getItem('hf_school')) { localStorage.setItem('hf_school', '1'); pay = 500; V3.grant(pay); } } catch (e) {}
+      toast('Flight school complete!' + (pay ? ' You earned $' + pay : '')); setTimeout(() => { if (S.mode === 'school' && S.state === 'playing') endGame('Flight school complete', pay ? 'You passed. $' + pay + ' added to your career cash.' : 'You passed. Try Career mode next.', false); }, 2500);
+    } else { const nx = SCH_STEPS[SCH.step]; if (nx.init) nx.init(); schRender(); toast('Step ' + (SCH.step + 1) + ': ' + nx.t); }
+  }
+}
+
 /* ---------- main loop ---------- */
 let last = performance.now();
 function frame(now) {
@@ -3344,6 +3396,7 @@ function frame(now) {
   if (S.crashed) updateDebris(dt);
   if (S.state === 'menu') { prop.rotation.z += 4 * dt; for (const q of propList) q.rotation.z = prop.rotation.z; }
   if (S.state === 'over' && S.mode === 'rings') updateRings(0);
+  schTick(dt);
   updateCamera(dt);
   gfxPre();
   if (V2) V2.post(dt);
@@ -3353,6 +3406,20 @@ function frame(now) {
   updateAudio();
   updateHUD();
   renderer.render(scene, camera);
+  if (BIG && CFG.auto && S.state === 'playing' && !document.hidden) {
+    const d = now - lastRender; lastRender = now; fpsAcc += d; fpsN++; AUTO.maxDt = Math.max(AUTO.maxDt, d);
+    if (fpsN >= 75) {
+      const avg = fpsAcc / fpsN, spike = AUTO.maxDt > 500; fpsAcc = 0; fpsN = 0; AUTO.maxDt = 0;
+      if (!spike) {
+        if (avg > 32) {
+          AUTO.good = 0;
+          if (GFX.on) { GFX.forceOff = true; gfxApply(); AUTO.note++ < 2 && toast('Auto performance: shadows off to keep the frame rate smooth'); }
+          else if (AUTO.scale > 0.56) { AUTO.scale = Math.max(0.55, AUTO.scale - 0.15); applyCfg(); AUTO.note++ < 3 && toast('Auto performance: lowered resolution'); }
+        } else if (avg < 17 && AUTO.scale < 1) { if (++AUTO.good >= 4) { AUTO.good = 0; AUTO.scale = Math.min(1, AUTO.scale + 0.1); applyCfg(); } }
+        else AUTO.good = 0;
+      }
+    }
+  } else if (BIG) { lastRender = now; }
   if (LOWGFX && S.state === 'playing') {
     fpsAcc += (now - lastRender) ; fpsN++; lastRender = now;
     if (fpsN >= 90) {
@@ -4655,12 +4722,13 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
   const tg = new T.BufferGeometry(); tg.setAttribute('position', new T.Float32BufferAttribute(taxiPts, 3));
   const taxiL = new T.Points(tg, new T.PointsMaterial({ color: 0x4a8bff, size: 4, map: DOT3, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending })); taxiL.frustumCulled = false; scene.add(taxiL);
 
-  return { PV, rescue, callRide, nearVeh, boardVeh, leaveVeh, toggleLights, horn, addParked, vehOn: () => V.on, mkModel: (k) => (VEH[k].kind === 'car' ? mkCar(k) : mkBoat(k)), VEH, stats3, smokers, hint, step: stepVeh, cam, begin, ownedPlanes, openGarage, isBoat: () => VEH[S.drvKey || 'hatch'].kind === 'boat', VEH, vstate: V, post, roadY, hwy, BRIDGES, totalLen, nodes, edges, ROADRUNS, cars, stats: () => ({ ...stats3, roads: hwy.length, bridges: BRIDGES.length, km: Math.round(totalLen / 1000), lamps: lampPos.length, piers: pierPos.length, cols: COL.length }) };
+  return { grant: (n) => { P.cash += n; saveP(); }, PV, rescue, callRide, nearVeh, boardVeh, leaveVeh, toggleLights, horn, addParked, vehOn: () => V.on, mkModel: (k) => (VEH[k].kind === 'car' ? mkCar(k) : mkBoat(k)), VEH, stats3, smokers, hint, step: stepVeh, cam, begin, ownedPlanes, openGarage, isBoat: () => VEH[S.drvKey || 'hatch'].kind === 'boat', VEH, vstate: V, post, roadY, hwy, BRIDGES, totalLen, nodes, edges, ROADRUNS, cars, stats: () => ({ ...stats3, roads: hwy.length, bridges: BRIDGES.length, km: Math.round(totalLen / 1000), lamps: lampPos.length, piers: pierPos.length, cols: COL.length }) };
 })();
 
 /* ---------- UI wiring ---------- */
 $('btnRings').addEventListener('click', () => startGame('rings'));
 $('btnFree').addEventListener('click', () => startGame('free'));
+$('btnSchool').addEventListener('click', () => startGame('school'));
 $('btnLand').addEventListener('click', () => startGame('land'));
 $('btnEng').addEventListener('click', () => startGame('engine'));
 $('btnResume').addEventListener('click', togglePause);
@@ -4877,8 +4945,8 @@ if (UPD) {
 /* ---------- Adaptive HUD layout: panels never stack on each other ---------- */
 const UIFit = (() => {
   const ANCH = ['ttop', 'joy', 'tbtns', 'tthr', 'thrBox', 'speedBox', 'compass', 'warn'];
-  const MOVE = ['adiBox', 'ilsBox', 'miniBox', 'radio', 'landBox', 'toast', 'job', 'sysBox', 'scoreBox', 'timeBox', 'infoBox', 'navTxt', 'fps'];
-  const ESS = { adiBox: 1, ilsBox: 1, miniBox: 1, radio: 1 };
+  const MOVE = ['adiBox', 'ilsBox', 'miniBox', 'radio', 'school', 'landBox', 'toast', 'job', 'sysBox', 'scoreBox', 'timeBox', 'infoBox', 'navTxt', 'fps'];
+  const ESS = { adiBox: 1, ilsBox: 1, miniBox: 1, radio: 1, school: 1 };
   const els = {}; [...ANCH, ...MOVE].forEach((id) => { els[id] = document.getElementById(id); });
   const vis = (e) => { if (!e || e.hidden) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) return null; const r = e.getBoundingClientRect(); return r.width < 4 || r.height < 4 ? null : r; };
   const hit = (a, b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;

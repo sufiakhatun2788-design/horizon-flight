@@ -1,10 +1,20 @@
 {
- "latest": "3.8",
+ "latest": "3.9",
  "versions": [
+  {
+   "v": "3.9",
+   "file": "HorizonFlight-3.9.html",
+   "size": 968712,
+   "date": "2026-12-14",
+   "notes": [
+    "New Flight School mode: a guided first flight with 8 checked steps (throttle, take off, gear up, climb, turn, level flight, gear and flaps down, land). First completion pays $500 career cash",
+    "Auto performance: if the frame rate stays low the game first turns off shadows, then lowers resolution a little, and raises it again when things run smoothly. Switch it in Settings"
+   ]
+  },
   {
    "v": "3.8",
    "file": "HorizonFlight-3.8.html",
-   "size": 962534,
+   "size": 968712,
    "date": "2026-12-14",
    "notes": [
     "Real loading screen: the bar and text now follow the actual start-up steps (terrain, airports, cities, forests, highways, vehicles, map) instead of a timer",
