@@ -3329,7 +3329,7 @@ const SCH_STEPS = [
   { t: 'Raise the landing gear', h: 'Once you are climbing, press G (GEAR) to retract the wheels.', ok: () => S.gear < 0.5 },
   { t: 'Climb to 300 m', h: 'Keep a gentle climb. If the plane shakes, lower the nose to avoid a stall.', ok: () => schAgl() > 300 },
   { t: 'Turn 90 degrees', h: 'Roll gently left or right and hold the turn, then level the wings.', ok: (dt) => { const h = headingRad(); if (SCH.base === null) SCH.base = h; let d = Math.abs(h - SCH.base); if (d > Math.PI) d = TAU - d; return d > 1.45; }, init: () => { SCH.base = headingRad(); } },
-  { t: 'Level flight', h: 'Flatten out and keep the vertical speed near zero for 5 seconds.', ok: (dt) => { if (Math.abs(S.vy) < 1.6 && schAgl() > 150) SCH.t += dt; else SCH.t = Math.max(0, SCH.t - dt); return SCH.t > 5; }, init: () => { SCH.t = 0; } },
+  { t: 'Level flight', h: 'Flatten out and keep the V/S reading close to zero for 5 seconds.', ok: (dt) => { if (Math.abs(S.vy) < 2.2 && schAgl() > 120) SCH.t += dt; else SCH.t = Math.max(0, SCH.t - dt * 0.5); return SCH.t > 5; }, init: () => { SCH.t = 0; } },
   { t: 'Gear and flaps down', h: 'Slow down, then press G for gear and X for flaps. Fly toward a runway.', ok: () => S.gear > 0.5 && S.flaps > 0 },
   { t: 'Land and stop', h: 'Descend gently, touch down on the runway, then brake to a stop.', ok: (dt) => { if (!S.onGround) SCH.air = true; return SCH.air && S.onGround && S.speed < 2.5; }, init: () => { SCH.air = false; } }
 ];
@@ -4987,7 +4987,7 @@ buildWorldMap();
 await __stage('Final preparations', 0.92);
 setPlaneType(CFG.plane, true);
 applyCfg();
-window.__hf = { scene, camera, get V2() { return V2; }, get V3() { return V3; }, exitAction, PARKED, setPlaneType, PL: () => PL, goMenu, TI, CFG, applyCfg, updateRadio, setMapSpan, mapState: () => ({ mapSpan, mapFollow, mapNorthUp, trail: TRAIL.length }), step, findApproach, ENDS, S, AIRPORTS, TOWNS, LANDMARKS, COLLIDERS, ROADS, BUILDINGS, terrainHeight, groundAt, slopeAt, startGame, toggleMap, setStartAp };
+window.__hf = { SCH, scene, camera, get V2() { return V2; }, get V3() { return V3; }, exitAction, PARKED, setPlaneType, PL: () => PL, goMenu, TI, CFG, applyCfg, updateRadio, setMapSpan, mapState: () => ({ mapSpan, mapFollow, mapNorthUp, trail: TRAIL.length }), step, findApproach, ENDS, S, AIRPORTS, TOWNS, LANDMARKS, COLLIDERS, ROADS, BUILDINGS, terrainHeight, groundAt, slopeAt, startGame, toggleMap, setStartAp };
 goMenu();
 requestAnimationFrame(frame);
 try { renderer.compile(scene, camera); } catch (e) {}
