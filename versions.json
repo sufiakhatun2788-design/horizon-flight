@@ -1,10 +1,21 @@
 {
- "latest": "4.0",
+ "latest": "4.1",
  "versions": [
+  {
+   "v": "4.1",
+   "file": "HorizonFlight-4.1.html",
+   "size": 974284,
+   "date": "2026-12-15",
+   "notes": [
+    "Mid-air rescue: after bailing out, a rescue helicopter now saves you instead of letting you die. It catches you automatically before a fatal landing or sea crash, and you can call it any time with T (RESCUE button on phones). Fee $150, you are dropped at the nearest airport",
+    "Parachute now auto-opens higher up (170 m)",
+    "Car UI: the minimap shows a direction arrow instead of a plane, the throttle panel says Driving / Stopped / On foot, the score box is hidden while driving, and the phone vehicle buttons sit in a tidy 3 by 2 grid"
+   ]
+  },
   {
    "v": "4.0",
    "file": "HorizonFlight-4.0.html",
-   "size": 972318,
+   "size": 974284,
    "date": "2026-12-15",
    "notes": [
     "New Aerobatics mode (also active in Free flight): score barrel rolls, loops, outside loops, inverted flight and low passes with a live stunt score and a saved best",
