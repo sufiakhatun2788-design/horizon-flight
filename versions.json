@@ -1,10 +1,24 @@
 {
- "latest": "4.1",
+ "latest": "4.2",
  "versions": [
+  {
+   "v": "4.2",
+   "file": "HorizonFlight-4.2.html",
+   "size": 976702,
+   "date": "2026-12-15",
+   "notes": [
+    "Fixed the brief black flashes: changing any setting used to rebuild every shader, and the screen cleared when the window resized. Settings changes are now instant and the picture repaints at once",
+    "Removed Auto performance. You now control everything: Render scale slider (50 to 150%), Shadows on/off, Ultra on/off and quality",
+    "Faster loading: the world map is now built in the background after the menu appears",
+    "More real parachute landings: sink rate and ground speed both count, a FLARE warning near the ground, and rough landings leave you limping",
+    "Plane instruments are hidden while you walk or drive; button text is centred in vehicle and walking modes",
+    "New Export / Import save in Settings, so your cash and progress can move between phone and PC"
+   ]
+  },
   {
    "v": "4.1",
    "file": "HorizonFlight-4.1.html",
-   "size": 974284,
+   "size": 976702,
    "date": "2026-12-15",
    "notes": [
     "Mid-air rescue: after bailing out, a rescue helicopter now saves you instead of letting you die. It catches you automatically before a fatal landing or sea crash, and you can call it any time with T (RESCUE button on phones). Fee $150, you are dropped at the nearest airport",
