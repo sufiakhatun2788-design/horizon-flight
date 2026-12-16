@@ -1,10 +1,21 @@
 {
- "latest": "4.2",
+ "latest": "4.3",
  "versions": [
+  {
+   "v": "4.3",
+   "file": "HorizonFlight-4.3.html",
+   "size": 990910,
+   "date": "2026-12-16",
+   "notes": [
+    "Much smoother: the terrain is now split into tiles that are skipped when off screen and simplified with distance, and trees, buildings, lamps and pylons are grouped so the camera skips everything out of view",
+    "About 80 percent fewer triangles and about 60 percent fewer draw calls per frame in our tests, with the same picture",
+    "Thousands of small scenery meshes are merged at start-up, and parked cars, ships and wind turbines are merged into single pieces"
+   ]
+  },
   {
    "v": "4.2",
    "file": "HorizonFlight-4.2.html",
-   "size": 976702,
+   "size": 990910,
    "date": "2026-12-15",
    "notes": [
     "Fixed the brief black flashes: changing any setting used to rebuild every shader, and the screen cleared when the window resized. Settings changes are now instant and the picture repaints at once",
