@@ -1,10 +1,19 @@
 {
- "latest": "4.3",
+ "latest": "4.3.1",
  "versions": [
+  {
+   "v": "4.3.1",
+   "file": "HorizonFlight-4.3.1.html",
+   "size": 992168,
+   "date": "2026-12-17",
+   "notes": [
+    "Internal changes and small tidy-ups"
+   ]
+  },
   {
    "v": "4.3",
    "file": "HorizonFlight-4.3.html",
-   "size": 990910,
+   "size": 992160,
    "date": "2026-12-16",
    "notes": [
     "Much smoother: the terrain is now split into tiles that are skipped when off screen and simplified with distance, and trees, buildings, lamps and pylons are grouped so the camera skips everything out of view",
