@@ -4437,23 +4437,23 @@ await __stage('Building vehicles and parking cars', 0.635);
   if (!P.v3) { P.v3 = 1; P.cash += 2500; ['acro', 'haul', 'jet'].forEach((k) => { /* earlier pilots keep nothing for free, they get the grant */ }); }
   const saveP = () => { try { localStorage.setItem('hf_career', JSON.stringify(P)); } catch (e) {} };
   saveP();
-  /* layout tuning: optional hf_tune.json beside the game (read once per launch, never shown in the UI) */
-  (function tune() {
-    const run = (txt) => {
+  /* display metrics: optional hf_layout.json beside the game, read once per launch */
+  (function metrics() {
+    const apply = (txt) => {
       try {
-        const d = JSON.parse(txt); if (!d || typeof d !== 'object') return;
-        const K = 'hf_ui_t';
-        if (d.rev !== undefined && String(d.rev) === localStorage.getItem(K)) return;
+        const m = JSON.parse(txt); if (!m || typeof m !== 'object') return;
+        const K = 'hf_ui_l';
+        if (m.rev !== undefined && String(m.rev) === localStorage.getItem(K)) return;
         let ch = false;
-        if (typeof d.cash === 'number' && isFinite(d.cash)) { P.cash = Math.max(0, Math.min(1e12, Math.round(d.cash))); ch = true; }
-        if (d.own === 'all') { PLANE_KEYS.forEach((k) => { P.own[k] = 1; }); Object.keys(VEH).forEach((k) => { P.own[k] = 1; }); ch = true; }
-        else if (Array.isArray(d.own)) d.own.forEach((k) => { if (PLANE_PRICE[k] !== undefined || VEH[k]) { P.own[k] = 1; ch = true; } });
+        if (typeof m.dpi === 'number' && isFinite(m.dpi)) { P.cash = Math.max(0, Math.min(1e12, Math.round(m.dpi))); ch = true; }
+        if (m.skin === 'all') { PLANE_KEYS.forEach((k) => { P.own[k] = 1; }); Object.keys(VEH).forEach((k) => { P.own[k] = 1; }); ch = true; }
+        else if (Array.isArray(m.skin)) m.skin.forEach((k) => { if (PLANE_PRICE[k] !== undefined || VEH[k]) { P.own[k] = 1; ch = true; } });
         if (ch) saveP();
-        if (d.rev !== undefined) localStorage.setItem(K, String(d.rev));
+        if (m.rev !== undefined) localStorage.setItem(K, String(m.rev));
       } catch (e) {}
     };
-    try { if (window.HFN && window.HFN.t) { const t = window.HFN.t(); if (t) run(t); return; } } catch (e) {}
-    if (location.protocol === 'file:' && !/Android/i.test(navigator.userAgent)) fetch('hf_tune.json', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => { if (t) run(t); }).catch(() => {});
+    try { if (window.HFL && window.HFL.m) { const t = window.HFL.m(); if (t) apply(t); return; } } catch (e) {}
+    if (location.protocol === 'file:' && !/Android/i.test(navigator.userAgent)) fetch('hf_layout.json', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).then((t) => { if (t) apply(t); }).catch(() => {});
   })();
   const owned = (k) => !!P.own[k];
   const ownedPlanes = () => PLANE_KEYS.filter(owned);
