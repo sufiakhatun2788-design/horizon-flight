@@ -5293,7 +5293,7 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
         }
         if (d < 14) near1++; if (d < 22) near3++;
       } else if (u.t === 'h') {
-        const ty = kind === 'plane' ? ME.y + 15 : groundAt(ME.x, ME.z) + 75; moveHeli(u, dt, ME.x + ME.vx * 0.7, ty, ME.z + ME.vz * 0.7, kind === 'plane' ? Math.min(80, V0 * (0.68 + 0.03 * L)) : 55);
+        const ty = kind === 'plane' ? ME.y + 15 : groundAt(ME.x, ME.z) + 75, bx = kind === 'plane' ? Math.sin(ME.fy) * 70 : 0, bz = kind === 'plane' ? Math.cos(ME.fy) * 70 : 0; moveHeli(u, dt, ME.x + ME.vx * 0.7 + bx, ty, ME.z + ME.vz * 0.7 + bz, kind === 'plane' ? Math.min(80, V0 * (0.68 + 0.03 * L)) : 55);
         const d3 = Math.hypot(d, ME.y - u.y); if (d3 < 150) lock += 14;
       } else {
         moveJet(u, dt, ME.x + ME.vx * 1.2, ME.y + 5, ME.z + ME.vz * 1.2, clamp(V0 * (0.8 + 0.03 * L), 70, 240), u.turn);
@@ -5411,12 +5411,13 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
     const a = RC.a, tx = C.path[Math.min(RC.ri, C.path.length - 1)];
     if (RC.rt === null) {
       if (kind === 'car') {
-        moveGround(a, dt, tx[0], tx[1], RC.vm); while (RC.ri < C.path.length - 1 && Math.hypot(tx[0] - a.x, tx[1] - a.z) < 14) { RC.ri++; break; }
+        moveGround(a, dt, tx[0], tx[1], RC.vm); if (a.stuckT > 3) { a.stuckT = 0; a.x = tx[0]; a.z = tx[1]; a.v = 0; }
+        while (RC.ri < C.path.length - 1 && Math.hypot(tx[0] - a.x, tx[1] - a.z) < 14) { RC.ri++; break; }
         RC.rg = 0; for (const q of C.gates) if (RC.ri >= q.idx) RC.rg++;
         if (RC.ri >= C.path.length - 1 && Math.hypot(C.path[C.path.length - 1][0] - a.x, C.path[C.path.length - 1][1] - a.z) < 30) { RC.rt = RC.t; RC.rg = N; }
       } else {
         const q = C.gates[Math.min(RC.rg, N - 1)];
-        if (kind === 'boat') moveGround(a, dt, q.x, q.z, RC.vm); else moveJet(a, dt, q.x, q.y, q.z, RC.vm, 1.1);
+        if (kind === 'boat') { moveGround(a, dt, q.x, q.z, RC.vm); if (a.stuckT > 3) { a.stuckT = 0; a.x += (q.x - a.x) * 0.15; a.z += (q.z - a.z) * 0.15; } } else moveJet(a, dt, q.x, q.y, q.z, RC.vm, 1.1);
         if (Math.hypot(q.x - a.x, q.z - a.z) < q.r * 1.1) { RC.rg++; if (RC.rg >= N) RC.rt = RC.t; }
       }
       if (RC.rt !== null) toast('The rival finished');
@@ -5443,11 +5444,11 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
   }
   function rushNext() {
     const kind = MIS.kind;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 90; i++) {
       const ang = Math.random() * TAU, d = rr(650, kind === 'plane' ? 2600 : 1900); let x = ME.x + Math.cos(ang) * d, z = ME.z + Math.sin(ang) * d;
       if (Math.abs(x) > HALF - 500 || Math.abs(z) > HALF - 500) continue;
-      if (kind === 'car') { const q = nearestRoadPoint(x, z); if (!q) continue; const pt = q.h.pts[q.i]; x = pt[0]; z = pt[1]; if (Math.hypot(x - ME.x, z - ME.z) < 500) continue; }
-      else if (kind === 'boat') { if (!passable('s', x, z) || !passable('s', x + 25, z)) continue; }
+      if (kind === 'car') { const q0 = nearestRoadPoint(ME.x, ME.z); if (!q0) continue; const pts = q0.h.pts, pt = pts[Math.floor(Math.random() * pts.length)]; x = pt[0]; z = pt[1]; const dd = Math.hypot(x - ME.x, z - ME.z); if (dd < 550 || dd > 2200) continue; }
+      else if (kind === 'boat') { if (!passable('s', x, z) || !passable('s', x + 25, z) || !segOK('s', [ME.x, ME.z], [x, z])) continue; }
       else if (terrainHeight(x, z) < 3) continue;
       RS.t = { x, z, y: kind === 'boat' ? 0 : kind === 'plane' ? groundAt(x, z) : surfY(x, z), d: Math.hypot(x - ME.x, z - ME.z) };
       putPillar(RS.pill, x, RS.t.y, z, true); RS.ring.visible = false;
@@ -5499,7 +5500,7 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
     let tx = PT.wp[0], tz = PT.wp[1];
     const close = kind === 'plane' ? 600 : 170;
     if (dd < close) { const k = 320 / (dd || 1); tx = a.x + dx * k; tz = a.z + dz * k; if (kind === 'plane' && PT.jT <= 0) { PT.jT = rr(2.5, 4.5); PT.sd = Math.random() < 0.5 ? 1 : -1; } if (kind === 'plane') { tx += -dz / (dd || 1) * 260 * PT.sd; tz += dx / (dd || 1) * 260 * PT.sd; } }
-    if (kind === 'plane') moveJet(a, dt, tx, ME.y + rr(-20, 20) * 0 + (a.y < groundAt(a.x, a.z) + 150 ? 60 : 0), tz, PT.vm, 1.0); else moveGround(a, dt, tx, tz, PT.vm);
+    if (kind === 'plane') moveJet(a, dt, tx, ME.y + rr(-20, 20) * 0 + (a.y < groundAt(a.x, a.z) + 150 ? 60 : 0), tz, PT.vm, 1.0); else { moveGround(a, dt, tx, tz, PT.vm); if (a.stuckT > 3) { a.stuckT = 0; PT.wpT = 0; const k = 45 / (Math.hypot(tx - a.x, tz - a.z) || 1), nx = a.x + (tx - a.x) * k, nz = a.z + (tz - a.z) * k; if (passable(a.t, nx, nz)) { a.x = nx; a.z = nz; } } }
     if (kind !== 'plane') {
       const pr = kind === 'car' ? VEH[MIS.key].Wd * 0.5 + 0.9 : VEH[MIS.key].Wd * 0.6 + VEH[MIS.key].L * 0.2, R = a.r + pr;
       if (dd < R && dd > 0.01) { const nx = -dx / dd, nz = -dz / dd; V.x += nx * (R - dd) * 0.5; V.z += nz * (R - dd) * 0.5; a.x -= nx * (R - dd) * 0.5; a.z -= nz * (R - dd) * 0.5; }
@@ -5547,6 +5548,7 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
   return { mis, V, cash: () => P.cash, terminalSpot: (a) => { const ac = access(a); return { x: ac.x - 18, z: ac.z }; }, grant: (n) => { P.cash = Math.max(0, P.cash + n); saveP(); }, PV, rescue, callRide, nearVeh, boardVeh, leaveVeh, toggleLights, horn, addParked, vehOn: () => V.on, mkModel: (k) => (VEH[k].kind === 'car' ? mkCar(k) : mkBoat(k)), VEH, stats3, smokers, hint, step: stepVeh, cam, begin, ownedPlanes, openGarage, isBoat: () => VEH[S.drvKey || 'hatch'].kind === 'boat', VEH, vstate: V, post, roadY, hwy, BRIDGES, totalLen, nodes, edges, ROADRUNS, cars, stats: () => ({ ...stats3, roads: hwy.length, bridges: BRIDGES.length, km: Math.round(totalLen / 1000), lamps: lampPos.length, piers: pierPos.length, cols: COL.length }) };
 })();
 
+if (!V3) for (const id of ['btnMis', 'btnGarage']) { const e = $(id); if (e) e.style.display = 'none'; }
 /* ---------- UI wiring ---------- */
 $('btnRings').addEventListener('click', () => startGame('rings'));
 $('btnFree').addEventListener('click', () => startGame('free'));

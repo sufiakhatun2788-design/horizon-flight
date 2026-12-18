@@ -1,10 +1,21 @@
 {
- "latest": "5.0",
+ "latest": "5.0.1",
  "versions": [
+  {
+   "v": "5.0.1",
+   "file": "HorizonFlight-5.0.1.html",
+   "size": 1037946,
+   "date": "2026-12-18",
+   "notes": [
+    "Missions fixes: helicopters no longer sit inside your plane, rivals and suspects no longer get stuck, delivery points are always reachable",
+    "Radio chatter from the tower is muted during missions",
+    "Missions and Garage buttons are hidden on phones that run the light version of the game"
+   ]
+  },
   {
    "v": "5.0",
    "file": "HorizonFlight-5.0.html",
-   "size": 1037219,
+   "size": 1037938,
    "date": "2026-12-18",
    "notes": [
     "New Missions menu: pick any plane, car or boat you own and play four new modes",
