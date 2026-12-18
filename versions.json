@@ -1,10 +1,24 @@
 {
- "latest": "4.3.2",
+ "latest": "5.0",
  "versions": [
+  {
+   "v": "5.0",
+   "file": "HorizonFlight-5.0.html",
+   "size": 1037219,
+   "date": "2026-12-18",
+   "notes": [
+    "New Missions menu: pick any plane, car or boat you own and play four new modes",
+    "Police Chase: wanted levels from 1 to 5, police cars, patrol boats, helicopters and interceptor jets, takedowns, busts and escapes",
+    "Race: gate races on the road, on the water or in the sky against a rival, with saved best times",
+    "Delivery Rush: pick up and drop off against the clock for cash, by car, boat or low pass in a plane",
+    "Cop Patrol: chase down a fleeing suspect and fill the arrest meter",
+    "Missions pay cash and your best results are saved with your game"
+   ]
+  },
   {
    "v": "4.3.2",
    "file": "HorizonFlight-4.3.2.html",
-   "size": 992159,
+   "size": 1037227,
    "date": "2026-12-17",
    "notes": [
     "Internal changes and small tidy-ups"
