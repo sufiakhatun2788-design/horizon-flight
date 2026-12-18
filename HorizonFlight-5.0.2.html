@@ -260,6 +260,14 @@ body.photo #hud,body.photo #job,body.photo #radio{display:none!important}
 .ga{margin-top:8px}.ga button{font:600 13px var(--ui);background:var(--amber);color:#14202c;border:none;border-radius:8px;padding:7px 14px;cursor:pointer}.ga button:disabled{background:rgba(255,255,255,.12);color:var(--dim);cursor:default}.ga button.go{background:var(--cyan)}
 body.vehmode #adiBox,body.vehmode #sysBox,body.vehmode #scoreBox{display:none!important}
 body.vehmode #tbtns,body.onfoot #tbtns{grid-template-columns:repeat(3,48px)}
+#vhud{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));z-index:6;padding:5px 12px;border-radius:12px;align-items:center;gap:10px;font:700 12px/1 system-ui,sans-serif;letter-spacing:.06em;pointer-events:none;white-space:nowrap}
+body.vehmode #vhud{display:flex}
+#vhud .g{font-size:22px;min-width:20px;text-align:center}
+#vhud i{font-style:normal;color:#ffd24a}
+#vhud i.r{color:#ff6b5e}
+#vhud i.c{color:#6ee7a8}
+#vhud i.a{color:#ffa500;font-size:15px}
+#tbtns .tb.on{filter:brightness(1.5)}
 .vonly{display:none;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:0 2px}
 body.vehmode .vonly:not(.vfoot){display:flex}
 body.onfoot .vonly{display:flex}
@@ -503,6 +511,7 @@ body.touch #stuntPts{font-size:20px}
   <div id="mis" class="glass" hidden><div class="stt" id="misT"></div><div id="misBig"></div><div id="misSub"></div><div class="mrow" id="misR1"><span id="misL1"></span><div class="mbar"><i id="misB1"></i></div></div><div class="mrow" id="misR2"><span id="misL2"></span><div class="mbar"><i id="misB2"></i></div></div></div>
   <div id="stunt" class="glass" hidden><div class="stt">Stunt score</div><div id="stuntPts">0</div><div id="stuntBest"></div></div>
   <div id="school" class="glass" hidden><div class="stt">Flight school</div><ol id="schList"></ol><div id="schHint"></div></div>
+  <div id="vhud" class="glass"></div>
   <div id="speedBox" class="glass">
     <span class="lbl" id="uSpd">km/h</span><span class="big num" id="hSpeed">0</span>
     <span class="lbl" id="uAlt">Alt m</span><span class="v num" id="hAlt">0</span>
@@ -542,6 +551,10 @@ body.touch #stuntPts{font-size:20px}
     <button class="tb" data-act="mute">SOUND</button>
     <button class="tb vonly" data-act="lights">LIGHTS</button>
     <button class="tb vonly" data-act="horn">HORN</button>
+    <button class="tb vonly" data-vhold="hb">HAND BRAKE</button>
+    <button class="tb vonly" data-vact="engine">ENGINE</button>
+    <button class="tb vonly" data-vact="cruise">CRUISE</button>
+    <button class="tb vonly" data-vact="signal">SIGNAL</button>
     <button class="tb vonly" data-act="rescue">RESCUE</button>
     <button class="tb vonly vfoot" data-act="ride">CALL CAR</button>
   </div>
@@ -785,26 +798,32 @@ function terrainHeight(x, z) {
   const rv = Math.abs(fbm(x / 1000 + 40.7, z / 1000 + 90.1) - 0.5);
   const c = (1 - smooth(0.006, 0.02, rv)) * (1 - smooth(60, 170, h));
   if (c > 0 && h > -5) h += (-5 - h) * c;
-  let bd = 1e9, ba = AIRPORTS[0];
-  for (const a of AIRPORTS) { const d = Math.hypot(x - a.x, z - a.z); if (d < bd) { bd = d; ba = a; } }
-  const fr = Math.max(450, ba.half + 200); let r = lerp(ba.elev, h, smooth(fr, fr + 750, bd));
-  for (const t of TOWNS) { const d = Math.hypot(x - t.x, z - t.z); if (d < 430) r = lerp(t.elev, r, smooth(190, 430, d)); }
-  for (const t of CITYSITES) { const d = Math.hypot(x - t.x, z - t.z); if (d < 700) r = lerp(t.elev, r, smooth(340, 700, d)); }
+  let bd2 = 1e18, ba = AIRPORTS[0];
+  for (let i = 0; i < AIRPORTS.length; i++) { const a = AIRPORTS[i], dx = x - a.x, dz = z - a.z, d2 = dx * dx + dz * dz; if (d2 < bd2) { bd2 = d2; ba = a; } }
+  const fr = Math.max(450, ba.half + 200); let r = lerp(ba.elev, h, smooth(fr, fr + 750, Math.sqrt(bd2)));
+  for (let i = 0; i < TOWNS.length; i++) { const t = TOWNS[i], dx = x - t.x; if (dx > 430 || dx < -430) continue; const dz = z - t.z; if (dz > 430 || dz < -430) continue; const d = Math.sqrt(dx * dx + dz * dz); if (d < 430) r = lerp(t.elev, r, smooth(190, 430, d)); }
+  for (let i = 0; i < CITYSITES.length; i++) { const t = CITYSITES[i], dx = x - t.x; if (dx > 700 || dx < -700) continue; const dz = z - t.z; if (dz > 700 || dz < -700) continue; const d = Math.sqrt(dx * dx + dz * dz); if (d < 700) r = lerp(t.elev, r, smooth(340, 700, d)); }
   return r;
 }
-function retouchTerrain() {
+let TNORM = false;
+function retouchTerrain(rects) {
   if (!TGEO) return;
-  const pos = TGEO.attributes.position, col = TGEO.attributes.color; let n = 0;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i); let near = false;
-    for (const t of TOWNS) if (Math.abs(x - t.x) < 440 && Math.abs(z - t.z) < 440) { near = true; break; }
-    if (!near) for (const t of CITYSITES) if (Math.abs(x - t.x) < 710 && Math.abs(z - t.z) < 710) { near = true; break; }
-    if (!near) continue;
-    const h = terrainHeight(x, z); if (Math.abs(h - pos.getY(i)) < 0.01) continue;
-    pos.setY(i, h); const c = terrainColor(x, z, h); col.setXYZ(i, c[0], c[1], c[2]); n++;
+  const pos = TGEO.attributes.position, col = TGEO.attributes.color, vn = Math.round(Math.sqrt(pos.count)); let n = 0;
+  const x0 = pos.getX(0), z0 = pos.getZ(0), sx = pos.getX(1) - x0, sz = pos.getZ(vn) - z0;
+  if (!rects) { rects = []; for (const t of TOWNS) rects.push([t.x, t.z, 440]); for (const t of CITYSITES) rects.push([t.x, t.z, 710]); }
+  const seen = new Uint8Array(pos.count);
+  for (const q of rects) {
+    const ca = (q[0] - q[2] - x0) / sx, cb = (q[0] + q[2] - x0) / sx, ra = (q[1] - q[2] - z0) / sz, rb = (q[1] + q[2] - z0) / sz;
+    const c0 = Math.max(0, Math.ceil(Math.min(ca, cb))), c1 = Math.min(vn - 1, Math.floor(Math.max(ca, cb))), r0 = Math.max(0, Math.ceil(Math.min(ra, rb))), r1 = Math.min(vn - 1, Math.floor(Math.max(ra, rb)));
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+      const i = r * vn + c; if (seen[i]) continue; seen[i] = 1;
+      const x = x0 + c * sx, z = z0 + r * sz, h = terrainHeight(x, z); if (Math.abs(h - pos.getY(i)) < 0.01) continue;
+      pos.setY(i, h); const k = terrainColor(x, z, h); col.setXYZ(i, k[0], k[1], k[2]); n++;
+    }
   }
-  if (n) { pos.needsUpdate = true; col.needsUpdate = true; TGEO.computeVertexNormals(); }
+  if (n) { pos.needsUpdate = true; col.needsUpdate = true; TNORM = true; }
 }
+function fixTerrainNormals() { if (TGEO && TNORM) { TGEO.computeVertexNormals(); TNORM = false; } }
 function runwayAt(x, z) {
   for (const a of AIRPORTS) if (Math.abs(x - a.x) < a.w / 2 + 2 && Math.abs(z - a.z) < a.half) return a;
   return null;
@@ -948,21 +967,22 @@ const sky = new T.Group();
 
 await __stage('Shaping the terrain', 0.06);
 /* terrain */
+const _tc = [0, 0, 0];
 function terrainColor(x, z, h) {
-  const r = vnoise(x / 55 + 3, z / 55 - 9);
-  const r2 = vnoise(x / 260 - 4, z / 260 + 2);
-  let c;
+  const r = vnoise(x / 55 + 3, z / 55 - 9), r2 = vnoise(x / 260 - 4, z / 260 + 2);
+  let a0, a1, a2;
   if (h < 2.2) {
-    c = h < -3 ? [0.17, 0.33, 0.40] : [0.80, 0.74, 0.53];
+    if (h < -3) { a0 = 0.17; a1 = 0.33; a2 = 0.40; } else { a0 = 0.80; a1 = 0.74; a2 = 0.53; }
   } else if (h < 175) {
-    const forest = smooth(0.45, 0.62, r2);
-    c = mix3([0.40, 0.57, 0.23], [0.19, 0.38, 0.17], forest);
-    c = mix3(c, [0.45, 0.42, 0.36], smooth(105, 175, h));
+    const f = smooth(0.45, 0.62, r2), t = smooth(105, 175, h);
+    a0 = 0.40 + (0.19 - 0.40) * f; a1 = 0.57 + (0.38 - 0.57) * f; a2 = 0.23 + (0.17 - 0.23) * f;
+    a0 += (0.45 - a0) * t; a1 += (0.42 - a1) * t; a2 += (0.36 - a2) * t;
   } else {
-    c = mix3([0.45, 0.42, 0.37], [0.94, 0.96, 0.98], smooth(250, 310, h));
+    const t = smooth(250, 310, h);
+    a0 = 0.45 + (0.94 - 0.45) * t; a1 = 0.42 + (0.96 - 0.42) * t; a2 = 0.37 + (0.98 - 0.37) * t;
   }
   const k = 0.88 + 0.24 * r;
-  return [c[0] * k, c[1] * k, c[2] * k];
+  _tc[0] = a0 * k; _tc[1] = a1 * k; _tc[2] = a2 * k; return _tc;
 }
 let TERRAIN_MAT = null;
 const TTILES = []; let TTILE_R = 0;
@@ -1464,7 +1484,7 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
       for (let c = 0; c < 7; c++) {
         const sp = spot(40000, 40 + c, 60 + c, (x, z, h) => h > 6 && h < 70 && Math.max(Math.abs(x), Math.abs(z)) < HALF - 1900 && CITYPOS.every((q) => Math.hypot(q[0] - x, q[1] - z) > 3300) && flat(x, z, 300, 30) && flat(x, z, 600, 70) && awayFromAll(x, z, 900, 1300) && clear(x, z, 450) && terrainHeight(x + 560, z) > 2 && terrainHeight(x - 560, z) > 2 && terrainHeight(x, z + 560) > 2 && terrainHeight(x, z - 560) > 2);
         if (!sp) continue;
-        const [cx, cz, ch] = sp; CITYPOS.push([cx, cz]); CITYSITES.push({ x: cx, z: cz, elev: ch }); retouchTerrain();
+        const [cx, cz, ch] = sp; CITYPOS.push([cx, cz]); CITYSITES.push({ x: cx, z: cz, elev: ch }); retouchTerrain([[cx, cz, 710]]);
         SITES.push({ x: cx, z: cz, r: 480 }); BUILDINGS.push([cx, cz]);
         LANDMARKS.push({ name: CITY_NAMES[c], type: 'town', icon: 'dot', x: cx, z: cz });
         /* flatten check is soft: towers sit on local ground */
@@ -1650,6 +1670,7 @@ function nearTownDist(x, z) { let m = 1e9; for (const t of TOWNS) m = Math.min(m
 }
 const PLACES = [].concat(AIRPORTS, TOWNS, LANDMARKS);
 
+fixTerrainNormals();
 await __stage('Planting forests', 0.44);
 /* trees */
 {
@@ -4625,27 +4646,76 @@ await __stage('Building vehicles and parking cars', 0.635);
       if (vn < 0) { V.vx -= nx * vn * 1.5; V.vz -= nz * vn * 1.5; const imp = -vn; if (imp > 6) { V.hp -= (imp - 5) * 1.6; toast('Crash! Damage ' + Math.round(100 - V.hp) + '%'); crashSound(); S.shake = 0.5; } }
     }
   }
+  /* ---- real-vehicle controls: engine, handbrake, cruise, indicators, gear display ---- */
+  function ctlReset() { V.eng = true; V.cruise = 0; V.sig = 0; V.sigArm = false; V.hb = false; V.gear = 'P'; V.idle = 0; V.brkOn = false; V.revOn = false; V.hbT = false; }
+  ctlReset();
+  const sigNames = ['Indicators off', 'Left indicator', 'Right indicator', 'Hazard lights'];
+  function setSig(n) { if (S.pm !== 'veh' || !V.on || VEH[V.k].kind === 'boat') return; V.sig = n; V.sigArm = false; toast(sigNames[n]); beep(1500, 0.03, 'square', 0.04); }
+  function toggleEngine() {
+    if (S.pm !== 'veh' || !V.on || V.wreck) return;
+    V.eng = !V.eng; V.cruise = 0; toast(V.eng ? 'Engine started' : 'Engine off');
+    beep(V.eng ? 140 : 90, 0.3, 'sawtooth', 0.06);
+  }
+  function toggleCruise() {
+    if (S.pm !== 'veh' || !V.on || V.wreck) return;
+    if (V.cruise) { V.cruise = 0; toast('Cruise off'); return; }
+    const fv = V.vx * -Math.sin(V.fy) + V.vz * -Math.cos(V.fy);
+    if (!V.eng || fv < 7) { toast('Cruise needs engine on and over 25 km/h'); return; }
+    V.cruise = fv; toast('Cruise set ' + Math.round(fv * 3.6) + ' km/h');
+  }
+  const cycleSig = () => setSig(((V.sig || 0) + 1) % 4);
+  addEventListener('keydown', (e) => {
+    if (e.repeat || S.pm !== 'veh' || !V.on || S.state !== 'playing') return;
+    const c = e.code;
+    if (c === 'KeyI') toggleEngine();
+    else if (c === 'KeyO') toggleCruise();
+    else if (c === 'KeyQ') setSig(V.sig === 1 ? 0 : 1);
+    else if (c === 'KeyE') setSig(V.sig === 2 ? 0 : 2);
+    else if (c === 'KeyU') setSig(V.sig === 3 ? 0 : 3);
+  });
+  const VACT = { engine: toggleEngine, cruise: toggleCruise, signal: cycleSig };
+  document.querySelectorAll('[data-vact]').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); const f = VACT[b.dataset.vact]; if (f) f(); }));
+  document.querySelectorAll('[data-vhold]').forEach((b) => {
+    const on = (e) => { e.preventDefault(); V.hbT = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+    const off = () => { V.hbT = false; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+  });
+  const vh = document.getElementById('vhud'); let vhLast = '';
+  function vhudUpdate(boat, fv) {
+    if (!vh) return;
+    const bl = Math.floor(S.time * 2.6) % 2 === 0;
+    const sg = boat ? '' : (V.sig === 3 ? (bl ? '&#9664;&#9654;' : '') + ' HAZARD' : V.sig === 1 ? (bl ? '&#9664;' : '&nbsp;') : V.sig === 2 ? (bl ? '&#9654;' : '&nbsp;') : '');
+    const h = '<b class="g">' + (V.wreck ? 'X' : V.gear) + '</b>' + (V.eng ? '' : '<i>ENGINE OFF</i>') + (V.cruise ? '<i class="c">CRUISE ' + Math.round(V.cruise * 3.6) + '</i>' : '') + (V.hb ? '<i class="r">HANDBRAKE</i>' : '') + (sg ? '<i class="a">' + sg + '</i>' : '');
+    if (h !== vhLast) { vhLast = h; vh.innerHTML = h; }
+  }
   function drive(dt) {
-    const D = VEH[V.k], boat = D.kind === 'boat', brk = readInput(dt) || !!keys.Space || V.wreck;
-    const a = V.wreck ? 0 : clamp(-S.pitchIn, -1, 1), fx = -Math.sin(V.fy), fz = -Math.cos(V.fy), rx = Math.cos(V.fy), rz = -Math.sin(V.fy);
+    const D = VEH[V.k], boat = D.kind === 'boat', fb = readInput(dt) || V.wreck, hb = !boat && (!!keys.Space || V.hbT) && !V.wreck, brk = fb || (boat && !!keys.Space);
+    V.hb = hb;
+    let a = V.wreck || !V.eng ? 0 : clamp(-S.pitchIn, -1, 1);
+    if (V.cruise && (fb || hb || a < -0.04)) { V.cruise = 0; toast('Cruise off'); }
+    const fx = -Math.sin(V.fy), fz = -Math.cos(V.fy), rx = Math.cos(V.fy), rz = -Math.sin(V.fy);
     let fv = V.vx * fx + V.vz * fz, lv = V.vx * rx + V.vz * rz;
+    const cr = !!(V.cruise && a < 0.04 && V.eng); if (cr) a = 0.2;
     const gh0 = surfY(V.x, V.z);
     V.onRoad = !boat && roadY(V.x, V.z) !== null;
     const offF = boat ? 1 : (V.onRoad ? 1 : D.off);
     const vmax = D.vmax * offF * (boat ? 1 : 1);
     let target = a >= 0 ? a * vmax : a * vmax * 0.3;
+    if (cr) target = Math.min(V.cruise, vmax);
     if (Math.abs(a) > 0.04) {
       const dv = target - fv, lim = (Math.sign(dv) === Math.sign(fv) || Math.abs(fv) < 0.3) ? D.acc * (1 - clamp(Math.abs(fv) / (vmax * 1.05), 0, 0.92) * 0.55) : D.brk;
       fv += clamp(dv, -lim * dt, lim * dt);
     } else fv -= Math.sign(fv) * Math.min(Math.abs(fv), (boat ? 1.2 + Math.abs(fv) * 0.12 : 2.2 + Math.abs(fv) * 0.03) * dt);
     if (brk) fv -= Math.sign(fv) * Math.min(Math.abs(fv), (boat ? 5 : 18) * dt);
-    if (!boat) { const sl = slopeAt(V.x, V.z); const hx = terrainHeight(V.x + fx * 3, V.z + fz * 3) - terrainHeight(V.x - fx * 3, V.z - fz * 3); fv -= clamp(hx / 6, -0.6, 0.6) * 9.8 * 0.5 * dt * (V.onRoad ? 0.6 : 1); }
+    else if (hb) fv -= Math.sign(fv) * Math.min(Math.abs(fv), 6 * dt);
+    if (!V.eng && !brk && !hb) fv -= Math.sign(fv) * Math.min(Math.abs(fv), (boat ? 0.6 : 1.4) * dt);
+    if (!boat && V.gear !== 'P') { const sl = slopeAt(V.x, V.z); const hx = terrainHeight(V.x + fx * 3, V.z + fz * 3) - terrainHeight(V.x - fx * 3, V.z - fz * 3); fv -= clamp(hx / 6, -0.6, 0.6) * 9.8 * 0.5 * dt * (V.onRoad ? 0.6 : 1); }
     /* steering */
     const st = V.wreck ? 0 : clamp(S.rollIn, -1, 1), sp = Math.abs(fv), dir = fv >= -0.2 ? 1 : -1;
     const yr = boat ? st * D.steer * clamp(sp / 5, 0, 1) * (1 - clamp(sp / (D.vmax * 1.6), 0, 0.5)) * 0.8 : st * D.steer * (sp / (sp + 7)) * (1 - clamp(sp / (D.vmax * 1.2), 0, 0.62)) * 1.15;
-    V.fy -= yr * dt * dir * (boat ? 1 : 1);
+    V.fy -= yr * (hb && sp > 9 ? 1.7 : 1) * dt * dir;
     /* grip: cars lose lateral speed fast, boats slide */
-    const kk = boat ? 1.1 : (brk && sp > 8 ? 1.2 : 7.5 * (V.onRoad ? 1 : 0.7));
+    const kk = boat ? 1.1 : (hb && sp > 8 ? 1.1 : brk && sp > 8 ? 4.2 : 7.5 * (V.onRoad ? 1 : 0.7));
     lv *= Math.exp(-kk * dt);
     if (!boat && sp > 24 && Math.abs(st) > 0.6 && !V.onRoad) lv += -st * sp * 0.04 * dt * 8;
     const nfx = -Math.sin(V.fy), nfz = -Math.cos(V.fy), nrx = Math.cos(V.fy), nrz = -Math.sin(V.fy);
@@ -4667,7 +4737,11 @@ await __stage('Building vehicles and parking cars', 0.635);
       V.pitch += (Math.atan2(hf - hb, D.L * 0.8) - V.pitch) * Math.min(1, dt * 8); V.roll += (Math.atan2(hr - hl, D.Wd) - st * Math.min(sp, 40) * 0.0035 - V.roll) * Math.min(1, dt * 8);
     }
     V.spin += fv * dt;
-    S.pos.set(V.x, V.y + (boat ? 1 : 0.6), V.z); S.speed = Math.hypot(V.vx, V.vz); S.vy = 0; S.fy = V.fy; S.throttle = Math.abs(a); S.onGround = true;
+    V.brkOn = (fb && sp > 0.3) || hb || (fv > 0.5 && a < -0.04); V.revOn = V.eng && (fv < -0.3 || (a < -0.04 && fv <= 0.5));
+    if (!V.eng) V.gear = 'N'; else if (V.revOn) V.gear = 'R'; else if (sp < 0.4 && Math.abs(a) < 0.04) { V.idle += dt; V.gear = V.idle > 1.2 ? 'P' : 'D'; } else { V.idle = 0; V.gear = 'D'; }
+    if (!boat && V.sig > 0 && V.sig < 3) { const t = st * (V.sig === 1 ? -1 : 1); if (t > 0.45) V.sigArm = true; else if (V.sigArm && Math.abs(st) < 0.12) { V.sig = 0; V.sigArm = false; } }
+    vhudUpdate(boat, fv);
+    S.pos.set(V.x, V.y + (boat ? 1 : 0.6), V.z); S.speed = Math.hypot(V.vx, V.vz); S.vy = 0; S.fy = V.fy; S.throttle = V.eng ? Math.abs(a) : 0; S.onGround = true;
     S.q.setFromAxisAngle({ x: 0, y: 1, z: 0 }, V.fy);
     S.fvx = V.vx; S.fvz = V.vz;
     if (V.hp <= 0 && !V.wreck) { V.hp = 0; V.wreck = true; V.noteT = 0; if (CJ.on) { CJ.on = false; beam.visible = false; toast('Courier job failed'); } }
@@ -4679,9 +4753,25 @@ await __stage('Building vehicles and parking cars', 0.635);
   function placeVeh() {
     const D = VEH[V.k]; vehG.position.set(V.x, V.y, V.z); vehG.rotation.set(V.pitch, V.fy, V.roll);
     if (vehModel && vehModel.userData.wheels) for (const w of vehModel.userData.wheels) w.rotation.x = V.spin * 2.2;
+    fxUpdate();
     headL.intensity = lightsOn() && !V.wreck ? (D.kind === 'car' ? 2.4 : 1.6) : 0;
   }
-  function setVehModel(k) { if (vehModel) vehG.remove(vehModel); vehModel = VEH[k].kind === 'car' ? mkCar(k) : mkBoat(k); vehG.add(vehModel); }
+  function setVehModel(k) { if (vehModel) vehG.remove(vehModel); vehModel = VEH[k].kind === 'car' ? mkCar(k) : mkBoat(k); vehG.add(vehModel); if (VEH[k].kind === 'car') addFx(vehModel, VEH[k]); }
+  function addFx(m, D) {
+    const fx = { brake: [], rev: [], sl: [], sr: [] }, W = D.Wd, hf = D.L / 2, y = D.Ht * 0.42, bx = new T.BoxGeometry(W * 0.2, 0.12, 0.05);
+    const mk = (c, x, z, arr) => { const o = new T.Mesh(bx, new T.MeshBasicMaterial({ color: c })); o.position.set(x, y, z); o.visible = false; m.add(o); arr.push(o); };
+    for (const sx of [-1, 1]) {
+      mk(0xff1a1a, sx * W * 0.36, hf + 0.075, fx.brake); mk(0xffffff, sx * W * 0.2, hf + 0.075, fx.rev);
+      const arr = sx < 0 ? fx.sl : fx.sr; mk(0xffa500, sx * W * 0.44, hf + 0.075, arr); mk(0xffa500, sx * W * 0.44, -hf - 0.075, arr);
+    }
+    m.userData.fx = fx;
+  }
+  function fxUpdate() {
+    const fx = vehModel && vehModel.userData.fx; if (!fx) return;
+    const bl = Math.floor(S.time * 2.6) % 2 === 0, on = (a, v) => { for (const o of a) o.visible = v; };
+    on(fx.brake, !!V.brkOn); on(fx.rev, !!V.revOn);
+    on(fx.sl, bl && (V.sig === 1 || V.sig === 3)); on(fx.sr, bl && (V.sig === 2 || V.sig === 3));
+  }
 
   /* ---- chase camera ---- */
   function cam(dt) {
@@ -4731,7 +4821,7 @@ await __stage('Building vehicles and parking cars', 0.635);
     if (MODES5[mode]) { startMission(mode); return; }
     document.body.classList.toggle('vehmode', mode === 'drive');
     if (mode !== 'drive') { V.on = false; vehG.visible = false; wake.visible = false; beam.visible = false; CJ.on = false; if (S.wpt && S.wpt.cj) S.wpt = null; if (S.pm === 'veh') S.pm = 'plane'; return; }
-    V.on = true; V.wreck = false; V.stuck = 0; V.lights = null; S.pm = 'veh'; spawn(S.drvKey || 'hatch'); headL.position.set(0, 0.8, -VEH[V.k].L / 2); headT.position.set(0, 0.2, -40); vehG.visible = true; wake.visible = VEH[V.k].kind === 'boat'; walker.visible = false; chuteG.visible = false; plane.visible = false;
+    V.on = true; V.wreck = false; V.stuck = 0; V.lights = null; ctlReset(); S.pm = 'veh'; spawn(S.drvKey || 'hatch'); headL.position.set(0, 0.8, -VEH[V.k].L / 2); headT.position.set(0, 0.2, -40); vehG.visible = true; wake.visible = VEH[V.k].kind === 'boat'; walker.visible = false; chuteG.visible = false; plane.visible = false;
     for (let i = 0; i < 70; i++) wakeP[i * 3 + 1] = -9999;
     S.camSnap = true; S.started = true; S.wpt = null; newCourier();
   }
@@ -4753,10 +4843,10 @@ await __stage('Building vehicles and parking cars', 0.635);
   }
   const nearVeh = (x, z) => { let b = null, bd = 1e9; for (const e of PV) if (e.callT && S.time - e.callT < 60 && Math.hypot(e.x - x, e.z - z) < 14) { e.pref = true; return e; } for (const e of PV) { const R = VEH[e.k].kind === 'boat' ? 15 : 7.5, d = Math.hypot(e.x - x, e.z - z); if (d < R && d < bd) { bd = d; b = e; } } return b; };
   const headL = new T.SpotLight(0xfff0cc, 0, 110, 0.55, 0.6, 1.2), headT = new T.Object3D(); vehG.add(headL); vehG.add(headT); headL.target = headT;
-  V.lights = null; V.wreck = false; V.stuck = 0; V.noteT = 0;
+  V.lights = null; ctlReset(); V.wreck = false; V.stuck = 0; V.noteT = 0;
   function boardVeh(e) {
     const i = PV.indexOf(e); if (i >= 0) PV.splice(i, 1); scene.remove(e.g);
-    V.on = true; V.k = e.k; V.x = e.x; V.z = e.z; V.fy = e.yaw; V.hp = e.hp; V.vx = V.vz = V.v = 0; V.pitch = V.roll = V.spin = 0; V.wreck = false; V.stuck = 0; V.lights = null;
+    V.on = true; V.k = e.k; V.x = e.x; V.z = e.z; V.fy = e.yaw; V.hp = e.hp; V.vx = V.vz = V.v = 0; V.pitch = V.roll = V.spin = 0; V.wreck = false; V.stuck = 0; V.lights = null; ctlReset();
     V.y = surfY(V.x, V.z); setVehModel(e.k); vehG.visible = true; const boat = VEH[e.k].kind === 'boat';
     wake.visible = boat; for (let j = 0; j < 70; j++) wakeP[j * 3 + 1] = -9999;
     S.pm = 'veh'; walker.visible = false; chuteG.visible = false; S.drvKey = e.k; S.camSnap = true; S.started = true; S.view = 0; S.nearBoard = false;
@@ -5184,7 +5274,7 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
 
   /* ---- placing the player ---- */
   function placeVehAt(k, x, z, fy) {
-    const D = VEH[k]; V.k = k; V.hp = 100; V.vx = V.vz = 0; V.v = 0; V.pitch = V.roll = 0; V.spin = 0; V.x = x; V.z = z; V.fy = fy; V.y = surfY(x, z); V.wreck = false; V.stuck = 0; V.lights = null; setVehModel(k);
+    const D = VEH[k]; ctlReset(); V.k = k; V.hp = 100; V.vx = V.vz = 0; V.v = 0; V.pitch = V.roll = 0; V.spin = 0; V.x = x; V.z = z; V.fy = fy; V.y = surfY(x, z); V.wreck = false; V.stuck = 0; V.lights = null; ctlReset(); setVehModel(k);
     headL.position.set(0, 0.8, -D.L / 2); headT.position.set(0, 0.2, -40); vehG.visible = true; wake.visible = D.kind === 'boat'; for (let i = 0; i < 70; i++) wakeP[i * 3 + 1] = -9999;
     S.pos.set(x, V.y + 0.6, z); S.camSnap = true;
   }
@@ -5218,7 +5308,7 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
       V.on = false; vehG.visible = false; wake.visible = false; S.pm = 'plane'; document.body.classList.remove('vehmode'); plane.visible = true;
       setPlaneType(MIS.key, true);
     } else {
-      V.on = true; V.wreck = false; V.stuck = 0; V.lights = null; V.hp = 100; S.pm = 'veh'; document.body.classList.add('vehmode'); walker.visible = false; chuteG.visible = false; plane.visible = false; S.drvKey = MIS.key; S.view = 0; S.started = true;
+      V.on = true; V.wreck = false; V.stuck = 0; V.lights = null; ctlReset(); V.hp = 100; S.pm = 'veh'; document.body.classList.add('vehmode'); walker.visible = false; chuteG.visible = false; plane.visible = false; S.drvKey = MIS.key; S.view = 0; S.started = true;
     }
     if (mode === 'police') policeStart(); else if (mode === 'race') raceStart(); else if (mode === 'rush') rushStart(); else patrolStart();
     if (!MIS.on) return; readMe();
@@ -5545,7 +5635,7 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
   { const bm = $('btnMis'); if (bm) bm.addEventListener('click', openMis); }
   const mis = { on: () => MIS.on, tick: misTick, title: (m) => MODES5[m] || '', is: (m) => !!MODES5[m], start: startMission, end: endMission, openMis, state: () => MIS, POL, RC, RS, PT, AG, noExit: () => { toast('A mission is running. Press ESC to pause and quit it'); } };
 
-  return { mis, V, cash: () => P.cash, terminalSpot: (a) => { const ac = access(a); return { x: ac.x - 18, z: ac.z }; }, grant: (n) => { P.cash = Math.max(0, P.cash + n); saveP(); }, PV, rescue, callRide, nearVeh, boardVeh, leaveVeh, toggleLights, horn, addParked, vehOn: () => V.on, mkModel: (k) => (VEH[k].kind === 'car' ? mkCar(k) : mkBoat(k)), VEH, stats3, smokers, hint, step: stepVeh, cam, begin, ownedPlanes, openGarage, isBoat: () => VEH[S.drvKey || 'hatch'].kind === 'boat', VEH, vstate: V, post, roadY, hwy, BRIDGES, totalLen, nodes, edges, ROADRUNS, cars, stats: () => ({ ...stats3, roads: hwy.length, bridges: BRIDGES.length, km: Math.round(totalLen / 1000), lamps: lampPos.length, piers: pierPos.length, cols: COL.length }) };
+  return { mis, V, cash: () => P.cash, terminalSpot: (a) => { const ac = access(a); return { x: ac.x - 18, z: ac.z }; }, grant: (n) => { P.cash = Math.max(0, P.cash + n); saveP(); }, PV, rescue, callRide, nearVeh, boardVeh, leaveVeh, toggleLights, horn, toggleEngine, toggleCruise, addParked, vehOn: () => V.on, mkModel: (k) => (VEH[k].kind === 'car' ? mkCar(k) : mkBoat(k)), VEH, stats3, smokers, hint, step: stepVeh, cam, begin, ownedPlanes, openGarage, isBoat: () => VEH[S.drvKey || 'hatch'].kind === 'boat', VEH, vstate: V, post, roadY, hwy, BRIDGES, totalLen, nodes, edges, ROADRUNS, cars, stats: () => ({ ...stats3, roads: hwy.length, bridges: BRIDGES.length, km: Math.round(totalLen / 1000), lamps: lampPos.length, piers: pierPos.length, cols: COL.length }) };
 })();
 
 if (!V3) for (const id of ['btnMis', 'btnGarage']) { const e = $(id); if (e) e.style.display = 'none'; }
