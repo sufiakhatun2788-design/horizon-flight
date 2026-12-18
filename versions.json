@@ -1,10 +1,19 @@
 {
- "latest": "5.0.1",
+ "latest": "5.0.2",
  "versions": [
+  {
+   "v": "5.0.2",
+   "file": "HorizonFlight-5.0.2.html",
+   "size": 1038005,
+   "date": "2026-12-18",
+   "notes": [
+    "Fixed: starting a mission right after wrecking a vehicle could end the new mission instantly"
+   ]
+  },
   {
    "v": "5.0.1",
    "file": "HorizonFlight-5.0.1.html",
-   "size": 1037946,
+   "size": 1038005,
    "date": "2026-12-18",
    "notes": [
     "Missions fixes: helicopters no longer sit inside your plane, rivals and suspects no longer get stuck, delivery points are always reachable",

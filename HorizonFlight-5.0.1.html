@@ -5218,7 +5218,7 @@ await __stage('Adding factories, harbours and roadside life', 0.655);
       V.on = false; vehG.visible = false; wake.visible = false; S.pm = 'plane'; document.body.classList.remove('vehmode'); plane.visible = true;
       setPlaneType(MIS.key, true);
     } else {
-      V.on = true; S.pm = 'veh'; document.body.classList.add('vehmode'); walker.visible = false; chuteG.visible = false; plane.visible = false; S.drvKey = MIS.key; S.view = 0; S.started = true;
+      V.on = true; V.wreck = false; V.stuck = 0; V.lights = null; V.hp = 100; S.pm = 'veh'; document.body.classList.add('vehmode'); walker.visible = false; chuteG.visible = false; plane.visible = false; S.drvKey = MIS.key; S.view = 0; S.started = true;
     }
     if (mode === 'police') policeStart(); else if (mode === 'race') raceStart(); else if (mode === 'rush') rushStart(); else patrolStart();
     if (!MIS.on) return; readMe();
