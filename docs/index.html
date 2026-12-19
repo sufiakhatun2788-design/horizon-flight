@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07121e">
-  <meta name="description" content="Horizon Flight — an independent flight game created by Sunyad. Download for Android or Windows.">
+  <meta name="description" content="Horizon Flight — an independent flight game created by Sunyad. Download for Android, Windows, or Linux.">
   <title>Horizon Flight | Official Game by Sunyad</title>
   <link rel="icon" href="assets/Sunyad-Emblem.ico" sizes="any">
   <style>
@@ -49,7 +49,7 @@
     .feature:hover,.download-card:hover{transform:translateY(-4px);border-color:#72eceb66}
     .feature-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#72eceb12;border:1px solid #72eceb25;font-size:22px;margin-bottom:22px}
     h3{margin:0 0 9px;font-size:18px;letter-spacing:-.025em}.feature p,.download-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}
-    .download-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .download-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
     .download-card{position:relative;overflow:hidden;padding:30px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#142e44,#0b1b2b);transition:transform .22s,border-color .22s}
     .download-card:after{content:"";position:absolute;width:180px;height:180px;right:-85px;top:-90px;border-radius:50%;background:#72eceb0b;pointer-events:none}
     .platform{display:inline-block;color:var(--cyan);font-size:10px;font-weight:900;letter-spacing:.2em}
@@ -129,7 +129,7 @@
     <div class="quickfacts wrap" aria-label="Game information">
       <div class="fact"><strong>Horizon Flight</strong><span>Game title</span></div>
       <div class="fact"><strong>Sunyad</strong><span>Creator</span></div>
-      <div class="fact"><strong>Android · Windows</strong><span>Available downloads</span></div>
+      <div class="fact"><strong>Android · Windows · Linux</strong><span>Available downloads</span></div>
       <div class="fact"><strong class="verTxt">—</strong><span>Latest version</span></div>
     </div>
 
@@ -137,7 +137,7 @@
       <div class="section-top"><div class="kicker">The experience</div><h2>Made for the love of flight.</h2><p class="section-desc">Horizon Flight is an independent game project. Download the version for your device and follow the included instructions to get started.</p></div>
       <div class="feature-grid">
         <article class="feature"><div class="feature-icon">✈</div><h3>Horizon Flight</h3><p>Discover the game and start your own flight-themed adventure.</p></article>
-        <article class="feature"><div class="feature-icon">☁</div><h3>Choose your platform</h3><p>Get the available Android or Windows package from the official download section.</p></article>
+        <article class="feature"><div class="feature-icon">☁</div><h3>Choose your platform</h3><p>Get the available Android, Windows, or Linux package from the official download section.</p></article>
         <article class="feature"><div class="feature-icon">⬇</div><h3>Download and launch</h3><p>Download the package and use the instructions included with the Windows version where applicable.</p></article>
       </div>
     </section>
@@ -156,6 +156,12 @@
           <p>Windows/Edge game package supplied as a ZIP archive. Extract the ZIP to access its files.</p>
           <a class="btn btn-ghost" href="downloads/HorizonFlight-Windows-Edge.zip" download>↓ &nbsp; DOWNLOAD WINDOWS ZIP</a>
           <div class="download-note">The archive includes a read-me file and launch files. Read the included instructions first. Version <span class="verMini">—</span></div>
+        </article>
+        <article class="download-card">
+          <span class="platform">LINUX</span><h3>Horizon Flight for Linux</h3>
+          <p>Linux game package supplied as a .tar.gz archive. Extract it to access its files.</p>
+          <a class="btn btn-ghost" href="downloads/HorizonFlight-Linux.tar.gz" download>↓ &nbsp; DOWNLOAD LINUX ARCHIVE</a>
+          <div class="download-note">Needs Chrome, Chromium, or Edge installed. Read the included instructions first. Version <span class="verMini">—</span></div>
         </article>
       </div>
       <div class="changelog-box" id="changelogBox" hidden>
