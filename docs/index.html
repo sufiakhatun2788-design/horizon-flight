@@ -95,6 +95,19 @@
     .changelog-box{margin-top:26px;padding:22px 26px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#142e44,#0b1b2b)}
   .changelog-box h3{margin:6px 0 12px;font-size:17px}
   .changelog-box ul{margin:0;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.8}
+  .ver-badge{display:inline-flex;align-items:center;gap:7px;margin:0 0 18px;padding:7px 14px 7px 8px;border:1px solid #72eceb3a;border-radius:999px;background:#72eceb14;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--cyan)}
+  .ver-badge .dot{width:7px;height:7px;border-radius:50%;background:#6ef5a0;box-shadow:0 0 8px #6ef5a0}
+  .history{margin-top:34px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#112b40,#0a1a2a);overflow:hidden}
+  .history summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;font-weight:850;font-size:14px}
+  .history summary::-webkit-details-marker{display:none}
+  .history summary .chev{color:var(--muted);transition:transform .2s}
+  .history[open] summary .chev{transform:rotate(180deg)}
+  .vrow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 24px;border-top:1px solid var(--line)}
+  .vrow .vmeta{min-width:0}.vrow .vn{font-weight:850;font-size:14px}.vrow .vd{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-left:8px}
+  .vrow ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.75}
+  .vrow .vplay{flex:0 0 auto;font-size:11px;font-weight:850;letter-spacing:.05em;color:var(--cyan);text-decoration:none;border:1px solid #72eceb3a;border-radius:9px;padding:8px 13px;white-space:nowrap}
+  .vrow .vplay:hover{border-color:#72eceb88}
+  .history-note{padding:14px 24px 20px;color:#8299ad;font-size:11.5px;line-height:1.7;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -110,6 +123,7 @@
   <main>
     <div class="hero wrap">
       <div>
+        <div class="ver-badge" id="heroVer"><span class="dot"></span><span class="verTxt">—</span> current release</div>
         <div class="kicker">An independent flight experience</div>
         <h1>HORIZON <span>FLIGHT.</span></h1>
         <p class="intro">A new flight adventure is waiting. Discover Horizon Flight, choose your platform, and get ready for takeoff. Created independently by Sunyad.</p>
@@ -169,6 +183,12 @@
         <h3 id="clTitle">Latest update</h3>
         <ul id="clList"></ul>
       </div>
+
+      <details class="history" id="verHistory">
+        <summary>Version history &amp; older releases <span class="chev">▾</span></summary>
+        <div id="verRows"></div>
+        <div class="history-note">Older versions can be played instantly in your browser — no install needed. The Android, Windows, and Linux downloads above are always the current release only; past app packages aren't kept separately.</div>
+      </details>
     </section>
 
     <section class="wrap" id="creator">
@@ -204,16 +224,25 @@
   </script>
   <script>
   (function(){
-    fetch('../versions.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-      var v=d.latest, e=(d.versions||[]).find(function(x){return x.v===v});
-      document.querySelectorAll('.verTxt').forEach(function(n){n.textContent='v'+v});
-      document.querySelectorAll('.verMini').forEach(function(n){n.textContent='v'+v});
+    fetch('versions.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      var v=d.latest, list=d.versions||[], e=list.find(function(x){return x.v===v});
+      document.querySelectorAll('.verTxt').forEach(function(n){n.textContent='V'+v;});
+      document.querySelectorAll('.verMini').forEach(function(n){n.textContent='v'+v;});
       if(e && e.notes && e.notes.length){
         document.getElementById('clTitle').textContent='Version '+v+' — '+(e.date||'');
         var ul=document.getElementById('clList'); ul.innerHTML='';
         e.notes.forEach(function(n){var li=document.createElement('li'); li.textContent=n; ul.appendChild(li);});
         document.getElementById('changelogBox').hidden=false;
       }
+      var rows=document.getElementById('verRows');
+      if(rows){
+        rows.innerHTML=list.map(function(x){
+          var notes=(x.notes&&x.notes.length)?'<ul>'+x.notes.map(function(n){return '<li>'+n+'</li>';}).join('')+'</ul>':'';
+          return '<div class="vrow"><div class="vmeta"><span class="vn">v'+x.v+(x.v===v?' · current':'')+'</span><span class="vd">'+(x.date||'')+'</span>'+notes+'</div>'+
+            '<a class="vplay" href="versions/'+x.file+'" target="_blank" rel="noopener">▶ &nbsp;PLAY</a></div>';
+        }).join('');
+      }
+      var h=document.getElementById('verHistory'); if(h) h.querySelector('summary').firstChild.textContent='Version history & older releases (' + list.length + ') ';
     }).catch(function(){});
   })();
   </script>

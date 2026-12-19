@@ -1,0 +1,378 @@
+{
+ "latest": "5.2.0",
+ "versions": [
+  {
+   "v": "5.2.0",
+   "file": "HorizonFlight-5.2.0.html",
+   "size": 1227603,
+   "date": "2026-12-19",
+   "notes": [
+    "Weather now affects driving: rain and storms reduce road grip and braking power for cars, and rough seas toss boats around more",
+    "Headlights switch on automatically in heavy rain, fog, or storms while driving, not just at night"
+   ]
+  },
+  {
+   "v": "5.1.1",
+   "file": "HorizonFlight-5.1.1.html",
+   "size": 1046019,
+   "date": "2026-12-19",
+   "notes": [
+    "The official website now shows the current version and what's new, and is kept up to date with every release",
+    "Shipped game code is now minified and obfuscated to make it harder to copy or lift"
+   ]
+  },
+  {
+   "v": "5.1.0",
+   "file": "HorizonFlight-5.1.0.html",
+   "size": 1045266,
+   "date": "2026-12-18",
+   "notes": [
+    "Real vehicle controls for cars: handbrake with drifting, engine start/stop (I), cruise control (O), indicators and hazard lights (Q / E / U), brake and reverse lights, and a gear display (P / R / N / D)",
+    "Boats get engine start/stop and cruise control",
+    "On phones: new HAND BRAKE, ENGINE, CRUISE and SIGNAL buttons while driving",
+    "The game starts noticeably faster"
+   ]
+  },
+  {
+   "v": "5.0.2",
+   "file": "HorizonFlight-5.0.2.html",
+   "size": 1045237,
+   "date": "2026-12-18",
+   "notes": [
+    "Fixed: starting a mission right after wrecking a vehicle could end the new mission instantly"
+   ]
+  },
+  {
+   "v": "5.0.1",
+   "file": "HorizonFlight-5.0.1.html",
+   "size": 1038005,
+   "date": "2026-12-18",
+   "notes": [
+    "Missions fixes: helicopters no longer sit inside your plane, rivals and suspects no longer get stuck, delivery points are always reachable",
+    "Radio chatter from the tower is muted during missions",
+    "Missions and Garage buttons are hidden on phones that run the light version of the game"
+   ]
+  },
+  {
+   "v": "5.0",
+   "file": "HorizonFlight-5.0.html",
+   "size": 1037938,
+   "date": "2026-12-18",
+   "notes": [
+    "New Missions menu: pick any plane, car or boat you own and play four new modes",
+    "Police Chase: wanted levels from 1 to 5, police cars, patrol boats, helicopters and interceptor jets, takedowns, busts and escapes",
+    "Race: gate races on the road, on the water or in the sky against a rival, with saved best times",
+    "Delivery Rush: pick up and drop off against the clock for cash, by car, boat or low pass in a plane",
+    "Cop Patrol: chase down a fleeing suspect and fill the arrest meter",
+    "Missions pay cash and your best results are saved with your game"
+   ]
+  },
+  {
+   "v": "4.3.2",
+   "file": "HorizonFlight-4.3.2.html",
+   "size": 1037227,
+   "date": "2026-12-17",
+   "notes": [
+    "Internal changes and small tidy-ups"
+   ]
+  },
+  {
+   "v": "4.3.1",
+   "file": "HorizonFlight-4.3.1.html",
+   "size": 992159,
+   "date": "2026-12-17",
+   "notes": [
+    "Internal changes and small tidy-ups"
+   ]
+  },
+  {
+   "v": "4.3",
+   "file": "HorizonFlight-4.3.html",
+   "size": 992160,
+   "date": "2026-12-16",
+   "notes": [
+    "Much smoother: the terrain is now split into tiles that are skipped when off screen and simplified with distance, and trees, buildings, lamps and pylons are grouped so the camera skips everything out of view",
+    "About 80 percent fewer triangles and about 60 percent fewer draw calls per frame in our tests, with the same picture",
+    "Thousands of small scenery meshes are merged at start-up, and parked cars, ships and wind turbines are merged into single pieces"
+   ]
+  },
+  {
+   "v": "4.2",
+   "file": "HorizonFlight-4.2.html",
+   "size": 990910,
+   "date": "2026-12-15",
+   "notes": [
+    "Fixed the brief black flashes: changing any setting used to rebuild every shader, and the screen cleared when the window resized. Settings changes are now instant and the picture repaints at once",
+    "Removed Auto performance. You now control everything: Render scale slider (50 to 150%), Shadows on/off, Ultra on/off and quality",
+    "Faster loading: the world map is now built in the background after the menu appears",
+    "More real parachute landings: sink rate and ground speed both count, a FLARE warning near the ground, and rough landings leave you limping",
+    "Plane instruments are hidden while you walk or drive; button text is centred in vehicle and walking modes",
+    "New Export / Import save in Settings, so your cash and progress can move between phone and PC"
+   ]
+  },
+  {
+   "v": "4.1",
+   "file": "HorizonFlight-4.1.html",
+   "size": 976702,
+   "date": "2026-12-15",
+   "notes": [
+    "Mid-air rescue: after bailing out, a rescue helicopter now saves you instead of letting you die. It catches you automatically before a fatal landing or sea crash, and you can call it any time with T (RESCUE button on phones). Fee $150, you are dropped at the nearest airport",
+    "Parachute now auto-opens higher up (170 m)",
+    "Car UI: the minimap shows a direction arrow instead of a plane, the throttle panel says Driving / Stopped / On foot, the score box is hidden while driving, and the phone vehicle buttons sit in a tidy 3 by 2 grid"
+   ]
+  },
+  {
+   "v": "4.0",
+   "file": "HorizonFlight-4.0.html",
+   "size": 974284,
+   "date": "2026-12-15",
+   "notes": [
+    "New Aerobatics mode (also active in Free flight): score barrel rolls, loops, outside loops, inverted flight and low passes with a live stunt score and a saved best",
+    "Every stunt also earns career cash",
+    "Flight School and Auto performance from 3.9 included"
+   ]
+  },
+  {
+   "v": "3.9.1",
+   "file": "HorizonFlight-3.9.1.html",
+   "size": 972326,
+   "date": "2026-12-14",
+   "notes": [
+    "Flight School: the level-flight step is now more forgiving (V/S within 2.2 m/s) and no longer resets completely when you drift",
+    "Flight School hints corrected (flaps are the X key)"
+   ]
+  },
+  {
+   "v": "3.9",
+   "file": "HorizonFlight-3.9.html",
+   "size": 968724,
+   "date": "2026-12-14",
+   "notes": [
+    "New Flight School mode: a guided first flight with 8 checked steps (throttle, take off, gear up, climb, turn, level flight, gear and flaps down, land). First completion pays $500 career cash",
+    "Auto performance: if the frame rate stays low the game first turns off shadows, then lowers resolution a little, and raises it again when things run smoothly. Switch it in Settings"
+   ]
+  },
+  {
+   "v": "3.8",
+   "file": "HorizonFlight-3.8.html",
+   "size": 968712,
+   "date": "2026-12-14",
+   "notes": [
+    "Real loading screen: the bar and text now follow the actual start-up steps (terrain, airports, cities, forests, highways, vehicles, map) instead of a timer",
+    "Loading can no longer hang silently: if something fails you see the reason with Try again and Low graphics buttons; a watchdog reports a stalled load",
+    "Safe mode: if the game is closed or crashes during loading twice in a row, the next launch automatically uses the lighter world so it can start on weaker phones",
+    "The loading screen never blocks taps once the game is ready"
+   ]
+  },
+  {
+   "v": "3.7",
+   "file": "HorizonFlight-3.7.html",
+   "size": 962534,
+   "date": "2026-12-13",
+   "notes": [
+    "Get out of any plane or vehicle and walk to cars and boats: press V (BOARD on phones) next to one to get in. Cars are parked at every airport terminal and boats at the harbour piers",
+    "Car and boat models rebuilt: curved body shells, glass, pillars, lights, mirrors, real wheels, plus a V-shaped boat hull with decks, windscreens, cabins and engines",
+    "Full vehicle control: headlights (L), horn (H), handbrake, get out (V), call your car or boat to where you stand (J)",
+    "Rescue system (T or the RESCUE button): puts a car back on the road or a boat back on the water and repairs it for $150; a taxi takes you to the nearest airport when on foot; a tow truck moves a parked plane to the runway. A wrecked vehicle no longer ends the game",
+    "Stuck detection offers a rescue automatically",
+    "World fixes: highways now route around masts, pylons and wind turbines instead of through them; boat wake is round instead of square blocks",
+    "Phones: all new buttons tested with real touch input; vehicle HUD shows only speed"
+   ]
+  },
+  {
+   "v": "3.6",
+   "file": "HorizonFlight-3.6.html",
+   "size": 959465,
+   "date": "2026-12-13",
+   "notes": [
+    "Fixed: after updating, the app wrongly said you were running an older version without the update menu",
+    "Adaptive HUD: when two panels would sit on the same spot, the less important one moves to free space, and drops out of the way if there is no room",
+    "Clearer view: new Smart HUD style (default) fades the side panels; Clear mode keeps only speed, compass, throttle, ILS and controls. Change it in Settings > HUD style"
+   ]
+  },
+  {
+   "v": "3.5",
+   "file": "HorizonFlight-3.5.html",
+   "size": 937508,
+   "date": "2026-12-13",
+   "notes": [
+    "New loading screen at startup with progress bar, stage messages and flight tips; it fades into the menu once the world is ready",
+    "New Horizon Flight logo: a plane climbing over the sunset horizon. It appears on the loading screen, the menu, the browser tab and the app icon"
+   ]
+  },
+  {
+   "v": "3.4",
+   "file": "HorizonFlight-3.4.html",
+   "size": 933628,
+   "date": "2026-12-12",
+   "notes": [
+    "Phone screens re-fitted: the compass, radio messages, speed readout, system bar, buttons, joystick and route text no longer overlap on any phone size (tested 568 to 932 px wide)",
+    "Smaller phones get a tighter layout: compact buttons, a smaller joystick and a trimmed system bar",
+    "Driving mode: the delivery job banner now sits under the speed readout instead of on top of it"
+   ]
+  },
+  {
+   "v": "3.3",
+   "file": "HorizonFlight-3.3.html",
+   "size": 920563,
+   "date": "2026-12-12",
+   "notes": [
+    "Highways fixed: roads no longer climb cliffs. Grades are capped at 7% with proper embankments, and bridge ramps are gentler",
+    "Traffic is realistic: cars keep a safe distance, slow down for you, and collide with you. Crashes cause damage, a shake and a sound",
+    "Traffic cars stop for a moment after a crash instead of driving through you"
+   ]
+  },
+  {
+   "v": "3.2",
+   "file": "HorizonFlight-3.2.html",
+   "size": 918619,
+   "date": "2026-12-12",
+   "notes": [
+    "Professional polish: every screen now follows your colour theme (settings, garage, pause, results)",
+    "The compass tape shows a marker for your selected route waypoint",
+    "Cleaner panels with stronger blur, accent underlines on screen titles, themed buttons and sliders, slim scrollbars"
+   ]
+  },
+  {
+   "v": "3.1",
+   "file": "HorizonFlight-3.1.html",
+   "size": 914523,
+   "date": "2026-12-12",
+   "notes": [
+    "Ultra graphics: real-time plane shadows, filmic colour grading, a sun glow that follows the real sun, wave-lit moving water and a soft vignette. Turn it off in Settings (Ultra graphics: Standard)",
+    "Ultra UI: new glass panels, a heading compass tape with cardinal points, glowing speed readout and throttle bar, animated screens",
+    "Five colour themes (Cyan, Amber, Emerald, Violet, Rose), interface size slider and a Minimal HUD style, all in Settings"
+   ]
+  },
+  {
+   "v": "3.0",
+   "file": "HorizonFlight-3.0.html",
+   "size": 903400,
+   "date": "2026-12-12",
+   "notes": [
+    "A much bigger world: 20 km wide, 6 cities, 38 towns and 11 airfields",
+    "Proper airports: long wide runways, taxiways, aprons, terminals with jet bridges, control towers, hangars, approach lights and real runway markings",
+    "Highways with lane markings link every city, town and airport. Cable-stayed bridges cross the water, with live traffic on the roads",
+    "Drive cars and sail boats. Courier jobs pay cash",
+    "Garage: buy 6 cars, 4 boats and 2 new planes (Bush Cub and Skyliner 100). Everyone gets $2,500 to start",
+    "New scenery: harbours with ships and cranes, factories with smoking chimneys, gas stations, billboards, parked cars and tree-lined roads",
+    "Realism: wet runways brake worse in rain, blue taxiway lights and brighter dusk"
+   ]
+  },
+  {
+   "v": "2.0",
+   "file": "HorizonFlight-2.0.html",
+   "size": 903400,
+   "date": "2026-12-11",
+   "notes": [
+    "Day and night cycle with sunsets, stars, a moon, glowing towns and cities, and a landing light",
+    "Real weather: rain, fog and thunderstorms with lightning, thunder, wind gusts and turbulence. Pick time and weather in the menu or let it change by itself",
+    "Career mode: contracts (cargo, mail, medevac, VIP charter) between airfields, with time limits, pay, ranks, a logbook and 10 achievements",
+    "Airliner traffic with contrails. Do not hit them",
+    "Photo mode: press K to hide the HUD"
+   ]
+  },
+  {
+   "v": "1.9.1",
+   "file": "HorizonFlight-1.9.1.html",
+   "size": 833303,
+   "date": "2026-12-11",
+   "notes": [
+    "Fixes: buildings no longer float on slopes, airships face the way they fly, rings spread over the whole big world, two new airfields moved away from mountains",
+    "Better detail: finer terrain and a sharper full map",
+    "More realism: parachute opening shock, swing and ground flare, footsteps and head bob on foot, stall buffet and wing drop, landing gear speed limit, a different engine sound for each plane"
+   ]
+  },
+  {
+   "v": "1.9",
+   "file": "HorizonFlight-1.9.html",
+   "size": 798644,
+   "date": "2026-12-11",
+   "notes": [
+    "Huge new world: four times bigger, with four more airfields, 22 towns and three big cities with skyscrapers",
+    "New structures: stadiums, castles, ferris wheels, oil rigs, ships, wind and solar farms, lighthouses, masts, an old pyramid, hot-air balloons and airships",
+    "Leave the plane: stop on the ground and walk around (V or the EXIT button), board any parked plane",
+    "Emergency bail-out in the air with a steerable parachute",
+    "Three new planes: Stunt Wasp biplane, Bush Hauler twin turboprop and Falcon Jet (pick one in the main menu)"
+   ]
+  },
+  {
+   "v": "1.8.1",
+   "file": "HorizonFlight-1.8.1.html",
+   "size": 797498,
+   "date": "2026-11-30",
+   "notes": [
+    "Fixed: the game no longer freezes or ignores the controls when started through an in-app update"
+   ]
+  },
+  {
+   "v": "1.8",
+   "file": "HorizonFlight-1.8.html",
+   "size": 757192,
+   "date": "2026-11-30",
+   "notes": [
+    "New Settings menu: graphics quality, stick sensitivity, speed (km/h, knots, mph) and altitude (m, ft) units, volume, FPS counter",
+    "New Engine failure mode: glide down and land with a dead engine, on an airfield or in a field",
+    "Tower radio: takeoff and landing clearance, gear check and mayday calls as text, with optional spoken voice"
+   ]
+  },
+  {
+   "v": "1.7.1",
+   "file": "HorizonFlight-1.7.1.html",
+   "size": 744478,
+   "date": "2026-11-30",
+   "notes": [
+    "Updates are now checked automatically from the online update server"
+   ]
+  },
+  {
+   "v": "1.7",
+   "file": "HorizonFlight-1.7.html",
+   "size": 744382,
+   "date": "2026-11-30",
+   "notes": [
+    "Update check with a banner",
+    "Versions & updates menu: switch between versions",
+    "Stays on the built-in version if a download fails"
+   ]
+  },
+  {
+   "v": "1.6",
+   "file": "HorizonFlight-1.6.html",
+   "size": 729197,
+   "date": "2026-11-29",
+   "notes": [
+    "Version tag in the main menu"
+   ]
+  },
+  {
+   "v": "1.5.1",
+   "file": "HorizonFlight-1.5.1.html",
+   "size": 729065,
+   "date": "2026-11-29",
+   "notes": [
+    "Owner tag in the main menu"
+   ]
+  },
+  {
+   "v": "1.5",
+   "file": "HorizonFlight-1.5.html",
+   "size": 728712,
+   "date": "2026-11-29",
+   "notes": [
+    "Bigger map with an expand button",
+    "More towns, farms, power lines, a harbour and airport extras"
+   ]
+  },
+  {
+   "v": "1.4.1",
+   "file": "HorizonFlight-1.4.1.html",
+   "size": 717405,
+   "date": "2026-11-28",
+   "notes": [
+    "Map upgrade: zoom, pan, trail, scale bar, route ETA",
+    "Landing system with ILS and PAPI lights"
+   ]
+  }
+ ]
+}
