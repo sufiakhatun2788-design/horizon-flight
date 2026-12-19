@@ -5,3 +5,4 @@
   for = "/*.json"
   [headers.values]
     Cache-Control = "no-cache"
+# redeploy trigger 2026-12-19T16:37:23Z
