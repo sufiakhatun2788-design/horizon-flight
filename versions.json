@@ -1,6 +1,16 @@
 {
- "latest": "5.1.0",
+ "latest": "5.1.1",
  "versions": [
+  {
+   "v": "5.1.1",
+   "file": "HorizonFlight-5.1.1.html",
+   "size": 1225927,
+   "date": "2026-12-19",
+   "notes": [
+    "The official website now shows the current version and what's new, and is kept up to date with every release",
+    "Shipped game code is now minified and obfuscated to make it harder to copy or lift"
+   ]
+  },
   {
    "v": "5.1.0",
    "file": "HorizonFlight-5.1.0.html",
