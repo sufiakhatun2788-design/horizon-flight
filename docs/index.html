@@ -105,8 +105,10 @@
   .vrow{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 24px;border-top:1px solid var(--line)}
   .vrow .vmeta{min-width:0}.vrow .vn{font-weight:850;font-size:14px}.vrow .vd{color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-left:8px}
   .vrow ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:12.5px;line-height:1.75}
-  .vrow .vplay{flex:0 0 auto;font-size:11px;font-weight:850;letter-spacing:.05em;color:var(--cyan);text-decoration:none;border:1px solid #72eceb3a;border-radius:9px;padding:8px 13px;white-space:nowrap}
-  .vrow .vplay:hover{border-color:#72eceb88}
+  .vrow .vright{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .vrow .vdl{font-size:11px;font-weight:850;letter-spacing:.05em;color:var(--cyan);text-decoration:none;border:1px solid #72eceb3a;border-radius:9px;padding:8px 13px;white-space:nowrap}
+  .vrow .vdl:hover{border-color:#72eceb88}
+  .vrow .vcount{font-size:10.5px;color:#8299ad;white-space:nowrap}
   .history-note{padding:14px 24px 20px;color:#8299ad;font-size:11.5px;line-height:1.7;border-top:1px solid var(--line)}
 </style>
 </head>
@@ -162,20 +164,20 @@
         <article class="download-card">
           <span class="platform">ANDROID</span><h3>Horizon Flight APK</h3>
           <p>Android application package for compatible Android devices.</p>
-          <a class="btn btn-primary" href="downloads/HorizonFlight.apk" download>↓ &nbsp; DOWNLOAD APK</a>
-          <div class="download-note">This APK is not an iPhone or iPad installation file. Version <span class="verMini">—</span></div>
+          <a class="btn btn-primary dl" data-key="apk" href="downloads/HorizonFlight.apk" download>↓ &nbsp; DOWNLOAD APK</a>
+          <div class="download-note">This APK is not an iPhone or iPad installation file. Version <span class="verMini">—</span> · <span class="dlcount" data-count-for="apk">—</span> downloads</div>
         </article>
         <article class="download-card">
           <span class="platform">WINDOWS</span><h3>Horizon Flight for Windows</h3>
           <p>Windows/Edge game package supplied as a ZIP archive. Extract the ZIP to access its files.</p>
-          <a class="btn btn-ghost" href="downloads/HorizonFlight-Windows-Edge.zip" download>↓ &nbsp; DOWNLOAD WINDOWS ZIP</a>
-          <div class="download-note">The archive includes a read-me file and launch files. Read the included instructions first. Version <span class="verMini">—</span></div>
+          <a class="btn btn-ghost dl" data-key="windows" href="downloads/HorizonFlight-Windows-Edge.zip" download>↓ &nbsp; DOWNLOAD WINDOWS ZIP</a>
+          <div class="download-note">The archive includes a read-me file and launch files. Read the included instructions first. Version <span class="verMini">—</span> · <span class="dlcount" data-count-for="windows">—</span> downloads</div>
         </article>
         <article class="download-card">
           <span class="platform">LINUX</span><h3>Horizon Flight for Linux</h3>
           <p>Linux game package supplied as a .tar.gz archive. Extract it to access its files.</p>
-          <a class="btn btn-ghost" href="downloads/HorizonFlight-Linux.tar.gz" download>↓ &nbsp; DOWNLOAD LINUX ARCHIVE</a>
-          <div class="download-note">Needs Chrome, Chromium, or Edge installed. Read the included instructions first. Version <span class="verMini">—</span></div>
+          <a class="btn btn-ghost dl" data-key="linux" href="downloads/HorizonFlight-Linux.tar.gz" download>↓ &nbsp; DOWNLOAD LINUX ARCHIVE</a>
+          <div class="download-note">Needs Chrome, Chromium, or Edge installed. Read the included instructions first. Version <span class="verMini">—</span> · <span class="dlcount" data-count-for="linux">—</span> downloads</div>
         </article>
       </div>
       <div class="changelog-box" id="changelogBox" hidden>
@@ -187,7 +189,7 @@
       <details class="history" id="verHistory">
         <summary>Version history &amp; older releases <span class="chev">▾</span></summary>
         <div id="verRows"></div>
-        <div class="history-note">Older versions can be played instantly in your browser — no install needed. The Android, Windows, and Linux downloads above are always the current release only; past app packages aren't kept separately.</div>
+        <div class="history-note">Each older version downloads as a single playable file (open it, then double-click to run it like any other file). The Android, Windows, and Linux packages above are always the current release only; past app packages aren't kept separately.</div>
       </details>
     </section>
 
@@ -224,6 +226,24 @@
   </script>
   <script>
   (function(){
+    var COUNT_API='/api/count';
+    var counts={};
+
+    function paintCounts(){
+      document.querySelectorAll('[data-count-for]').forEach(function(n){
+        var k=n.getAttribute('data-count-for'), c=counts[k];
+        n.textContent=(typeof c==='number'?c:0).toLocaleString('en-US');
+      });
+    }
+    function bump(key){
+      counts[key]=(counts[key]||0)+1; paintCounts();
+      try{ fetch(COUNT_API+'?key='+encodeURIComponent(key),{method:'POST',keepalive:true}); }catch(e){}
+    }
+    document.addEventListener('click', function(ev){
+      var a=ev.target.closest('a[data-key]'); if(a) bump(a.getAttribute('data-key'));
+    });
+    fetch(COUNT_API,{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){ counts=d||{}; paintCounts(); }).catch(function(){ paintCounts(); });
+
     fetch('versions.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
       var v=d.latest, list=d.versions||[], e=list.find(function(x){return x.v===v});
       document.querySelectorAll('.verTxt').forEach(function(n){n.textContent='V'+v;});
@@ -237,10 +257,13 @@
       var rows=document.getElementById('verRows');
       if(rows){
         rows.innerHTML=list.map(function(x){
+          var key='v'+x.v;
           var notes=(x.notes&&x.notes.length)?'<ul>'+x.notes.map(function(n){return '<li>'+n+'</li>';}).join('')+'</ul>':'';
           return '<div class="vrow"><div class="vmeta"><span class="vn">v'+x.v+(x.v===v?' · current':'')+'</span><span class="vd">'+(x.date||'')+'</span>'+notes+'</div>'+
-            '<a class="vplay" href="versions/'+x.file+'" target="_blank" rel="noopener">▶ &nbsp;PLAY</a></div>';
+            '<div class="vright"><a class="vdl" data-key="'+key+'" href="versions/'+x.file+'" download>&#8595; &nbsp;DOWNLOAD</a>'+
+            '<span class="vcount"><span class="dlcount" data-count-for="'+key+'">—</span> downloads</span></div></div>';
         }).join('');
+        paintCounts();
       }
       var h=document.getElementById('verHistory'); if(h) h.querySelector('summary').firstChild.textContent='Version history & older releases (' + list.length + ') ';
     }).catch(function(){});
