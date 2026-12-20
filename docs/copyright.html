@@ -14,8 +14,22 @@ h1{font-size:clamp(38px,7vw,62px);letter-spacing:-.06em;line-height:1.05;margin:
 p,li{color:#c0ceda;font-size:14px}ul{padding-left:22px}li{padding:4px 0}
 .notice{border-left:3px solid var(--gold);background:#ffc9790c;padding:15px 18px;border-radius:0 10px 10px 0;color:#d2dce4;font-size:13px}
 a{color:var(--cyan)}footer{border-top:1px solid #ffffff12;color:#8499ad;padding:23px 0;font-size:12px}
+
+/* --- motion & polish (matches the main site) --- */
+#scrollbar{position:fixed;top:0;left:0;height:3px;width:0%;z-index:40;background:linear-gradient(90deg,var(--cyan),var(--gold));box-shadow:0 0 10px #72eceb88;transition:width .08s linear}
+body{background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 18% 22%,#1f6d8a30,transparent 38%),radial-gradient(circle at 82% 68%,#2a8a6a26,transparent 42%),radial-gradient(circle at 55% 95%,#ffb86e1c,transparent 40%);background-size:180% 180%;animation:auroraDrift 26s ease-in-out infinite}
+@keyframes auroraDrift{0%,100%{background-position:0% 0%,100% 100%,50% 100%}50%{background-position:30% 20%,70% 80%,55% 85%}}
+@keyframes pageRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+h1,.lead{animation:pageRise .7s both}.lead{animation-delay:.1s}
+.top a{position:relative;transition:color .2s}.top a:after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:1px;background:var(--cyan);transition:right .25s ease}.top a:hover:after{right:0}
+.panel,.notice{transition:transform .3s,border-color .3s,box-shadow .3s}
+.panel:hover{transform:translateY(-4px);border-color:#72eceb55;box-shadow:0 16px 40px #0006}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.reveal.is-visible{opacity:1;transform:translateY(0)}
+.topbar-shadow{transition:box-shadow .3s}
 </style></head>
 <body>
+<div id="scrollbar"></div>
 <header class="top"><div class="wrap"><a href="index.html">← HORIZON FLIGHT</a></div></header>
 <main class="wrap">
   <div class="kicker">Official legal information</div>
@@ -64,4 +78,23 @@ a{color:var(--cyan)}footer{border-top:1px solid #ffffff12;color:#8499ad;padding:
   <div class="notice">Important: A copyright notice on this website is not a government registration certificate, and it does not prove ownership of material created by someone else. Make sure you have permission for any third-party assets included in your game before distributing it.</div>
 </main>
 <footer><div class="wrap">© 2026 Sunyad · Horizon Flight. All rights reserved.</div></footer>
+<script>
+(function(){
+  var items=document.querySelectorAll('.panel, .notice');
+  items.forEach(function(i){ i.classList.add('reveal'); });
+  if('IntersectionObserver' in window){
+    var obs=new IntersectionObserver(function(entries,o){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-visible'); o.unobserve(e.target); } });
+    },{threshold:.14, rootMargin:'0px 0px -35px 0px'});
+    items.forEach(function(i){ obs.observe(i); });
+  } else { items.forEach(function(i){ i.classList.add('is-visible'); }); }
+
+  var bar=document.getElementById('scrollbar');
+  function update(){
+    var h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    if(bar) bar.style.width=(max>0?Math.min(100,(window.scrollY/max)*100):0)+'%';
+  }
+  update(); window.addEventListener('scroll', update, {passive:true}); window.addEventListener('resize', update);
+})();
+</script>
 </body></html>
