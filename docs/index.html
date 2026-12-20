@@ -81,7 +81,6 @@
     .feature:nth-child(2),.download-card:nth-child(2){transition-delay:.12s}.feature:nth-child(3){transition-delay:.22s}
     .fact{transition:transform .3s,border-color .3s,background .3s}.fact:hover{transform:translateY(-5px);border-color:#72eceb55;background:linear-gradient(145deg,#17374f,#0d2234)}
     .topbar{transition:box-shadow .3s}.topbar.scrolled{box-shadow:0 12px 35px #0005}
-    @media(prefers-reduced-motion:reduce){.hero>div:first-child>*,.hero-art,.aircraft,.sun,.hero-art:before,.flight-line{animation:none!important}.reveal{opacity:1;transform:none;transition:none}}
 
 
     .brand img{width:42px;height:42px;object-fit:contain}
@@ -91,7 +90,6 @@
 
     @media(max-width:800px){.hero{grid-template-columns:1fr;padding:60px 0 65px;gap:35px;min-height:auto}.hero-art{height:340px}.quickfacts{margin-bottom:80px}.feature-grid{grid-template-columns:1fr 1fr}.navlinks{gap:15px}.navlinks a{font-size:10px}}
     @media(max-width:570px){.wrap{width:min(var(--max),calc(100% - 32px))}nav{height:66px}.brand{font-size:11px}.brand img{width:34px;height:34px}.navlinks a:not(.nav-cta){display:none}.hero{padding-top:48px}h1{font-size:62px}.intro{font-size:15px}.hero-art{height:285px}.hud{font-size:8px}.hud-right{font-size:8px}.quickfacts{grid-template-columns:1fr;gap:9px;margin-bottom:70px}.fact{padding:16px 18px}.feature-grid,.download-grid{grid-template-columns:1fr}.feature{padding:22px}.download-card{padding:24px}.creator{padding:24px}.creator-brand{width:58px;height:58px;flex-basis:58px;border-radius:17px}.footer-inner{align-items:flex-start;flex-direction:column}section{padding-bottom:75px}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
     /* --- extra motion & polish --- */
     #scrollbar{position:fixed;top:0;left:0;height:3px;width:0%;z-index:40;background:linear-gradient(90deg,var(--cyan),var(--gold));box-shadow:0 0 10px #72eceb88;transition:width .08s linear}
     body{background-attachment:fixed}
@@ -112,7 +110,6 @@
     .download-card:after{animation:blobDrift 9s ease-in-out infinite}
     @keyframes blobDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-12px,10px) scale(1.12)}}
     .hero-art:hover .aircraft{animation-play-state:running}
-    @media(prefers-reduced-motion:reduce){body:before,.cloud,.ver-badge .dot,.download-card:after{animation:none!important}}
 
     .changelog-box{margin-top:26px;padding:22px 26px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#142e44,#0b1b2b)}
   .changelog-box h3{margin:6px 0 12px;font-size:17px}
@@ -236,10 +233,9 @@
 
   <script>
     (() => {
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const items = document.querySelectorAll('.quickfacts .fact, .section-top, .feature, .download-card, .creator, .legal-strip');
       items.forEach(item => item.classList.add('reveal'));
-      if (!reduceMotion && 'IntersectionObserver' in window) {
+      if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver((entries, obs) => { entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); obs.unobserve(entry.target); } }); }, {threshold:.14, rootMargin:'0px 0px -35px 0px'});
         items.forEach(item => observer.observe(item));
       } else { items.forEach(item => item.classList.add('is-visible')); }
@@ -253,7 +249,7 @@
       };
       update(); window.addEventListener('scroll', update, {passive:true}); window.addEventListener('resize', update);
 
-      if (!reduceMotion && matchMedia('(hover:hover)').matches) {
+      if (matchMedia('(hover:hover)').matches) {
         document.querySelectorAll('.feature, .download-card').forEach(card => {
           card.classList.add('tilt');
           card.addEventListener('mousemove', e => {
@@ -271,9 +267,7 @@
     var COUNT_API='/api/count';
     var counts={};
 
-    var reduceMotion2 = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function animateCount(n, to){
-      if(reduceMotion2){ n.textContent=to.toLocaleString('en-US'); return; }
       var from=parseInt(n.getAttribute('data-cur')||'0',10)||0;
       if(from===to){ n.textContent=to.toLocaleString('en-US'); return; }
       n.setAttribute('data-cur', to);
