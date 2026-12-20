@@ -1,6 +1,18 @@
 {
- "latest": "5.2.0",
+ "latest": "5.3.0",
  "versions": [
+  {
+   "v": "5.3.0",
+   "file": "HorizonFlight-5.3.0.html",
+   "size": 1232912,
+   "date": "2026-12-21",
+   "notes": [
+    "New vehicle: the Street Moto, a narrow, quick motorcycle that leans into corners (more fragile in a crash).",
+    "Exhaust puffs trailing cars, trucks and the new moto, plus a dust trail when driving off-road.",
+    "Water now tints with the time of day and weather \u2014 warmer at sunset, darker at night and in storms.",
+    "Refreshed vehicle HUD: sharper gear readout, animated entrance, blinking hazard indicator."
+   ]
+  },
   {
    "v": "5.2.0",
    "file": "HorizonFlight-5.2.0.html",
