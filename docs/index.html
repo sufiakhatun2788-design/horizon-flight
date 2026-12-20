@@ -92,6 +92,28 @@
     @media(max-width:800px){.hero{grid-template-columns:1fr;padding:60px 0 65px;gap:35px;min-height:auto}.hero-art{height:340px}.quickfacts{margin-bottom:80px}.feature-grid{grid-template-columns:1fr 1fr}.navlinks{gap:15px}.navlinks a{font-size:10px}}
     @media(max-width:570px){.wrap{width:min(var(--max),calc(100% - 32px))}nav{height:66px}.brand{font-size:11px}.brand img{width:34px;height:34px}.navlinks a:not(.nav-cta){display:none}.hero{padding-top:48px}h1{font-size:62px}.intro{font-size:15px}.hero-art{height:285px}.hud{font-size:8px}.hud-right{font-size:8px}.quickfacts{grid-template-columns:1fr;gap:9px;margin-bottom:70px}.fact{padding:16px 18px}.feature-grid,.download-grid{grid-template-columns:1fr}.feature{padding:22px}.download-card{padding:24px}.creator{padding:24px}.creator-brand{width:58px;height:58px;flex-basis:58px;border-radius:17px}.footer-inner{align-items:flex-start;flex-direction:column}section{padding-bottom:75px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+    /* --- extra motion & polish --- */
+    #scrollbar{position:fixed;top:0;left:0;height:3px;width:0%;z-index:40;background:linear-gradient(90deg,var(--cyan),var(--gold));box-shadow:0 0 10px #72eceb88;transition:width .08s linear}
+    body{background-attachment:fixed}
+    body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 18% 22%,#1f6d8a30,transparent 38%),radial-gradient(circle at 82% 68%,#2a8a6a26,transparent 42%),radial-gradient(circle at 55% 95%,#ffb86e1c,transparent 40%);background-size:180% 180%;animation:auroraDrift 26s ease-in-out infinite}
+    @keyframes auroraDrift{0%,100%{background-position:0% 0%,100% 100%,50% 100%}50%{background-position:30% 20%,70% 80%,55% 85%}}
+    .cloud{position:absolute;z-index:1;border-radius:50%;filter:blur(2px);background:radial-gradient(ellipse,#ffffff24,transparent 70%);pointer-events:none}
+    .cloud.c1{width:150px;height:46px;left:-10%;top:20%;animation:cloudDrift 22s linear infinite}
+    .cloud.c2{width:110px;height:34px;left:-15%;top:62%;animation:cloudDrift 30s linear infinite;animation-delay:-8s}
+    .cloud.c3{width:90px;height:28px;left:-20%;top:40%;animation:cloudDrift 26s linear infinite;animation-delay:-15s}
+    @keyframes cloudDrift{0%{transform:translateX(0)}100%{transform:translateX(620px)}}
+    .ver-badge .dot{animation:dotPulse 2.1s ease-in-out infinite}
+    @keyframes dotPulse{0%,100%{opacity:1;box-shadow:0 0 8px #6ef5a0}50%{opacity:.55;box-shadow:0 0 2px #6ef5a0}}
+    .navlinks a:not(.nav-cta){position:relative}
+    .navlinks a:not(.nav-cta):after{content:"";position:absolute;left:0;right:100%;bottom:-6px;height:1px;background:var(--cyan);transition:right .25s ease}
+    .navlinks a:not(.nav-cta):hover:after{right:0}
+    .tilt{will-change:transform}
+    .dlcount,.vcount .dlcount{display:inline-block;font-variant-numeric:tabular-nums}
+    .download-card:after{animation:blobDrift 9s ease-in-out infinite}
+    @keyframes blobDrift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-12px,10px) scale(1.12)}}
+    .hero-art:hover .aircraft{animation-play-state:running}
+    @media(prefers-reduced-motion:reduce){body:before,.cloud,.ver-badge .dot,.download-card:after{animation:none!important}}
+
     .changelog-box{margin-top:26px;padding:22px 26px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#142e44,#0b1b2b)}
   .changelog-box h3{margin:6px 0 12px;font-size:17px}
   .changelog-box ul{margin:0;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.8}
@@ -113,6 +135,7 @@
 </style>
 </head>
 <body>
+  <div id="scrollbar"></div>
   <header class="topbar">
     <nav class="wrap" aria-label="Main navigation">
       <a class="brand" href="#" aria-label="Horizon Flight home"><img src="assets/Sunyad-Emblem.png" alt="Sunyad emblem"> HORIZON FLIGHT</a>
@@ -135,6 +158,7 @@
         </div>
       </div>
       <div class="hero-art" role="img" aria-label="Stylized aircraft flying over a glowing horizon">
+        <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
         <div class="sun"></div><div class="hud">HORIZON FLIGHT / FLIGHT SYSTEM</div>
         <div class="aircraft" aria-hidden="true">✈</div><div class="flight-line"></div><div class="flight-line second"></div>
         <div class="art-tag">THE SKY IS YOUR HORIZON</div>
@@ -220,8 +244,26 @@
         items.forEach(item => observer.observe(item));
       } else { items.forEach(item => item.classList.add('is-visible')); }
       const header = document.querySelector('.topbar');
-      const update = () => header.classList.toggle('scrolled', window.scrollY > 12);
-      update(); window.addEventListener('scroll', update, {passive:true});
+      const bar = document.getElementById('scrollbar');
+      const update = () => {
+        header.classList.toggle('scrolled', window.scrollY > 12);
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        if (bar) bar.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + '%';
+      };
+      update(); window.addEventListener('scroll', update, {passive:true}); window.addEventListener('resize', update);
+
+      if (!reduceMotion && matchMedia('(hover:hover)').matches) {
+        document.querySelectorAll('.feature, .download-card').forEach(card => {
+          card.classList.add('tilt');
+          card.addEventListener('mousemove', e => {
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+            card.style.transform = `perspective(700px) rotateX(${(-py*6).toFixed(2)}deg) rotateY(${(px*7).toFixed(2)}deg) translateY(-4px)`;
+          });
+          card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+        });
+      }
     })();
   </script>
   <script>
@@ -229,10 +271,25 @@
     var COUNT_API='/api/count';
     var counts={};
 
+    var reduceMotion2 = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function animateCount(n, to){
+      if(reduceMotion2){ n.textContent=to.toLocaleString('en-US'); return; }
+      var from=parseInt(n.getAttribute('data-cur')||'0',10)||0;
+      if(from===to){ n.textContent=to.toLocaleString('en-US'); return; }
+      n.setAttribute('data-cur', to);
+      var start=null, dur=700;
+      function step(ts){
+        if(!start) start=ts;
+        var p=Math.min(1,(ts-start)/dur), eased=1-Math.pow(1-p,3);
+        n.textContent=Math.round(from+(to-from)*eased).toLocaleString('en-US');
+        if(p<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
     function paintCounts(){
       document.querySelectorAll('[data-count-for]').forEach(function(n){
         var k=n.getAttribute('data-count-for'), c=counts[k];
-        n.textContent=(typeof c==='number'?c:0).toLocaleString('en-US');
+        animateCount(n, typeof c==='number'?c:0);
       });
     }
     function bump(key){
