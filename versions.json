@@ -1,10 +1,20 @@
 {
- "latest": "5.3.0",
+ "latest": "5.4.0",
  "versions": [
+  {
+   "v": "5.4.0",
+   "file": "HorizonFlight-5.4.0.html",
+   "size": 1250640,
+   "date": "2026-12-22",
+   "notes": [
+    "Play together over Wi-Fi: connect with a friend on the same network or hotspot (no internet needed) and see each other's car, boat or moto in the world in real time.",
+    "No servers involved - just two short codes exchanged however you like (text, chat, read aloud) to connect directly."
+   ]
+  },
   {
    "v": "5.3.0",
    "file": "HorizonFlight-5.3.0.html",
-   "size": 1232912,
+   "size": 1063880,
    "date": "2026-12-21",
    "notes": [
     "New vehicle: the Street Moto, a narrow, quick motorcycle that leans into corners (more fragile in a crash).",
