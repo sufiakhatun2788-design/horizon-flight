@@ -1,6 +1,16 @@
 {
- "latest": "5.4.1",
+ "latest": "5.4.2",
  "versions": [
+  {
+   "v": "5.4.2",
+   "file": "HorizonFlight-5.4.2.html",
+   "size": 1572076,
+   "date": "2026-12-23",
+   "notes": [
+    "Fixed: the Wi-Fi multiplayer QR code was too small and dense to scan reliably - it's now bigger, sharper, and uses a shorter, compressed code.",
+    "Fixed: the Android app was missing camera permission handling, so the QR scanner silently couldn't access the camera at all. It now asks for camera access properly."
+   ]
+  },
   {
    "v": "5.4.1",
    "file": "HorizonFlight-5.4.1.html",
