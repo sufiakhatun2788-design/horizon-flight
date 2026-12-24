@@ -1,6 +1,19 @@
 {
- "latest": "5.4.2",
+ "latest": "5.4.3",
  "versions": [
+  {
+   "v": "5.4.3",
+   "file": "HorizonFlight-5.4.3.html",
+   "size": 1574293,
+   "date": "2026-12-24",
+   "notes": [
+    "Joining a Wi-Fi game now starts the camera scan automatically - one less tap to connect.",
+    "The scanner now shows a viewfinder frame, a flashlight toggle on phones that support it, and a quick green flash when it finds the code.",
+    "If scanning takes a few seconds, a helpful hint appears asking you to move closer and check the light.",
+    "The QR code is bigger again for an even easier scan, and the camera now shuts off automatically if you switch away from the app mid-scan.",
+    "Fixed a rare glitch where restarting a scan right as it succeeded could leave the camera view open."
+   ]
+  },
   {
    "v": "5.4.2",
    "file": "HorizonFlight-5.4.2.html",
@@ -35,7 +48,7 @@
   {
    "v": "5.3.0",
    "file": "HorizonFlight-5.3.0.html",
-   "size": 1063880,
+   "size": 1232912,
    "date": "2026-12-21",
    "notes": [
     "New vehicle: the Street Moto, a narrow, quick motorcycle that leans into corners (more fragile in a crash).",
